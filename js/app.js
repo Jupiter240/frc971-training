@@ -1,0 +1,1413 @@
+// Spartan Robotics Team 971 — Training Application Logic
+// Clean, low-clutter FRCDesign.org & Citrus Circuits 1678 layout. Zero emojis.
+
+(function () {
+  const STORAGE_KEY = "spartan971_training_state_v2";
+
+  const defaultState = {
+    theme: "light",
+    lessonMode: "scroll", // Default to clean FRCDesign.org scrollable page; toggleable to "focus" (step-by-step)
+    sidebarCollapsed: false,
+    openStagesInSidebar: { "stage-1": true, "stage-2": true, "stage-3": true, "stage-4": true, "stage-5": true, "stage-6": true, "stage-7": true },
+    activeTab: "home",
+    currentView: "home", // "home" | "lesson" | "quiz" | "reference"
+    currentStageId: "stage-1",
+    currentLessonId: null,
+    currentStepIndex: 0,
+    lastViewed: null,
+    completedSteps: {},
+    completedQuizzes: {},
+    scavengerChecked: {},
+    customVideos: {}
+  };
+
+  let state = loadState();
+  let quizRuntime = {
+    quizId: null,
+    started: false,
+    qIndex: 0,
+    selectedOption: null,
+    checked: false,
+    showHint: false,
+    correctCount: 0
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...defaultState };
+      const parsed = JSON.parse(raw);
+      return {
+        ...defaultState,
+        ...parsed,
+        openStagesInSidebar: { ...defaultState.openStagesInSidebar, ...(parsed.openStagesInSidebar || {}) }
+      };
+    } catch (e) {
+      return { ...defaultState };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // ignore storage errors
+    }
+  }
+
+  function getStages() {
+    return window.ALL_CURRICULUM_STAGES || [];
+  }
+
+  function findLesson(lessonId) {
+    for (const stage of getStages()) {
+      for (const lesson of stage.lessons) {
+        if (lesson.id === lessonId) {
+          return { stage, lesson };
+        }
+      }
+    }
+    return null;
+  }
+
+  function isLessonCompleted(lesson) {
+    if (lesson.type === "quiz") {
+      return Boolean(state.completedQuizzes[lesson.quizId]);
+    }
+    if (!lesson.steps || !lesson.steps.length) return false;
+    return lesson.steps.every((s) => Boolean(state.completedSteps[s.id]));
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function formatMathTex(tex) {
+    return tex
+      .replace(/\\text\{([^}]+)\}/g, "$1")
+      .replace(/\\operatorname\{([^}]+)\}/g, "$1")
+      .replace(/\\underbrace\{([^}]+)\}_\{([^}]+)\}/g, "($1)<sub>[$2]</sub>")
+      .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1) / ($2)")
+      .replace(/\\cdot/g, "·")
+      .replace(/\\times/g, "×")
+      .replace(/\\approx/g, "≈")
+      .replace(/\\Omega/g, "Ω")
+      .replace(/\\rightarrow/g, "→")
+      .replace(/\^\\circ/g, "°")
+      .replace(/\\int/g, "∫")
+      .replace(/\\dot\{r\}/g, "ṙ")
+      .replace(/\\,/g, " ");
+  }
+
+  function formatInline(str) {
+    const codes = [];
+    let out = str.replace(/`([^`]+)`/g, (_, c) => {
+      const idx = codes.length;
+      codes.push(`<code>${escapeHtml(c)}</code>`);
+      return `@@INLINECODE_${idx}@@`;
+    });
+
+    out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+    out = out.replace(/(https?:\/\/[^\s)<]+)/g, (url) => {
+      return `<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+    });
+
+    const glossary = window.GLOSSARY_TERMS || {};
+    Object.keys(glossary).forEach((term) => {
+      const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`\\b(${escapedTerm})\\b(?![^<]*>)`, "i");
+      out = out.replace(regex, (match) => {
+        return `<span class="glossary-term" data-term="${escapeHtml(term)}">${match}</span>`;
+      });
+    });
+
+    codes.forEach((c, idx) => {
+      out = out.replace(`@@INLINECODE_${idx}@@`, c);
+    });
+    return out;
+  }
+
+  function formatRichText(mdText) {
+    if (!mdText) return "";
+    mdText = String(mdText).replace(/\\n/g, "\n");
+
+    const codeBlocks = [];
+    let text = mdText.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+      const idx = codeBlocks.length;
+      const escaped = escapeHtml(code.trim());
+      codeBlocks.push(`<pre><code class="lang-${lang || "text"}">${escaped}</code></pre>`);
+      return `@@CODEBLOCK_${idx}@@`;
+    });
+
+    text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
+      return `<div style="margin:10px 0;padding:8px 12px;background:var(--bg-subtle);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-weight:600;text-align:center;">${formatMathTex(math.trim())}</div>`;
+    });
+
+    text = text.replace(/\$([^$\n]+)\$/g, (_, math) => {
+      return `<span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;">${formatMathTex(math)}</span>`;
+    });
+
+    const lines = text.split("\n");
+    let html = "";
+    let inUl = false;
+    let inOl = false;
+
+    function closeLists() {
+      if (inUl) { html += "</ul>"; inUl = false; }
+      if (inOl) { html += "</ol>"; inOl = false; }
+    }
+
+    for (let rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) {
+        closeLists();
+        continue;
+      }
+      if (line.startsWith("@@CODEBLOCK_")) {
+        closeLists();
+        html += line;
+        continue;
+      }
+      if (line.startsWith("### ")) {
+        closeLists();
+        html += `<h3>${formatInline(line.slice(4))}</h3>`;
+      } else if (line.startsWith("- ") || line.startsWith("* ")) {
+        if (inOl) { html += "</ol>"; inOl = false; }
+        if (!inUl) { html += "<ul>"; inUl = true; }
+        html += `<li>${formatInline(line.slice(2))}</li>`;
+      } else if (/^\d+\.\s+/.test(line)) {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (!inOl) { html += "<ol>"; inOl = true; }
+        html += `<li>${formatInline(line.replace(/^\d+\.\s+/, ""))}</li>`;
+      } else {
+        closeLists();
+        html += `<p>${formatInline(line)}</p>`;
+      }
+    }
+    closeLists();
+
+    codeBlocks.forEach((block, i) => {
+      html = html.replace(`@@CODEBLOCK_${i}@@`, block);
+    });
+
+    return html;
+  }
+
+  function renderVideoSection(step) {
+    const override = state.customVideos[step.id];
+    const videoUrl = override ? override.url : step.videoUrl;
+    const videoCaption = (override && override.caption) ? override.caption : (step.videoCaption || "Video Tutorial");
+
+    if (!videoUrl) {
+      if (step.videoSlotNote) {
+        return `
+          <div class="video-slot-placeholder">
+            <span>${escapeHtml(step.videoSlotNote)}</span>
+            <button class="action-link-btn" onclick="window.App.openMentorStudio('${step.id}')">Attach Video</button>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    let embedHtml = "";
+    const ytMatch = videoUrl.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    const driveMatch = videoUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+
+    if (ytMatch) {
+      embedHtml = `<iframe src="https://www.youtube.com/embed/${ytMatch[1]}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    } else if (driveMatch) {
+      embedHtml = `<iframe src="https://drive.google.com/file/d/${driveMatch[1]}/preview" allow="autoplay" allowfullscreen></iframe>`;
+    } else if (/\.(mp4|webm|ogg)(\?|$)/i.test(videoUrl)) {
+      embedHtml = `<video controls preload="metadata" src="${escapeHtml(videoUrl)}"></video>`;
+    } else {
+      embedHtml = `<iframe src="${escapeHtml(videoUrl)}" allowfullscreen></iframe>`;
+    }
+
+    const hasImages = step.images && step.images.length > 0;
+    return `
+      <details class="video-embed-card" ${hasImages ? "" : "open"}>
+        <summary class="video-caption-bar" style="cursor:pointer;list-style:none;">
+          <span style="font-weight:600;color:var(--text-primary);">Video Walkthrough: ${escapeHtml(videoCaption)} <span style="font-weight:400;color:var(--text-muted);font-size:0.76rem;margin-left:6px;">(Click to expand player)</span></span>
+          <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener" onclick="event.stopPropagation();" style="font-weight:600;font-size:0.78rem;">Open Video ↗</a>
+        </summary>
+        <div class="video-frame-wrap">${embedHtml}</div>
+      </details>
+    `;
+  }
+
+  // Render Top Horizontal Navigation Tabs with Clean Hover Dropdowns
+  function renderNavigation() {
+    const stages = getStages();
+    const tabs = [
+      { id: "home", label: "Home", flyout: null },
+      {
+        id: "learning-course",
+        label: "Learning Course",
+        action: () => window.App.openLesson("welcome-to-971"),
+        flyout: stages.map((s) => ({
+          title: `${s.code}: ${s.title}`,
+          sub: s.summary,
+          action: `window.App.openLesson('${s.lessons[0].id}')`
+        }))
+      },
+      {
+        id: "cad",
+        label: "CAD & Design",
+        action: () => window.App.openLesson("nametag-phase-1"),
+        flyout: stages
+          .filter((s) => s.discipline === "cad")
+          .flatMap((s) => s.lessons.map((l) => ({
+            title: l.title,
+            sub: `${s.code} • ${l.duration}`,
+            action: `window.App.openLesson('${l.id}')`
+          })))
+      },
+      {
+        id: "manufacturing",
+        label: "Manufacturing & 3DP",
+        action: () => window.App.openLesson("3d-printer-training"),
+        flyout: stages
+          .filter((s) => s.discipline === "manufacturing")
+          .flatMap((s) => s.lessons.map((l) => ({
+            title: l.title,
+            sub: `${s.code} • ${l.duration}`,
+            action: `window.App.openLesson('${l.id}')`
+          })))
+      },
+      {
+        id: "electrical",
+        label: "Electrical",
+        action: () => window.App.openLesson("elec-week1-intro"),
+        flyout: stages
+          .filter((s) => s.discipline === "electrical")
+          .flatMap((s) => s.lessons.map((l) => ({
+            title: l.title,
+            sub: `${s.code} • ${l.duration}`,
+            action: `window.App.openLesson('${l.id}')`
+          })))
+      },
+      {
+        id: "software",
+        label: "Software",
+        action: () => window.App.openLesson("sw-week1-git-setup"),
+        flyout: stages
+          .filter((s) => s.discipline === "software")
+          .flatMap((s) => s.lessons.map((l) => ({
+            title: l.title,
+            sub: `${s.code} • ${l.duration}`,
+            action: `window.App.openLesson('${l.id}')`
+          })))
+      },
+      {
+        id: "reference",
+        label: "Reference Handbook",
+        action: () => window.App.openReference("fasteners"),
+        flyout: [
+          { title: "Fasteners & Hole Chart (.201\" / .159\")", sub: "#10-32, #8-32, 1/4-20, Bearings", action: "window.App.openReference('fasteners')" },
+          { title: "Gear Ratio & Belt C2C (+0.003\") Calculator", sub: "1 & 2 stage reductions and HTD belts", action: "window.App.openReference('calculator')" },
+          { title: "Onshape Tool & Keybind Reference", sub: "All Sketch, Extrude & Assembly shortcuts", action: "window.App.openReference('keybinds')" },
+          { title: "Lab Tool Scavenger Hunt", sub: "Lists V1 & V2", action: "window.App.openLesson('tool-scavenger-hunt')" }
+        ]
+      }
+    ];
+
+    const subnavEl = document.getElementById("subnav-tabs");
+    if (!subnavEl) return;
+
+    subnavEl.innerHTML = tabs.map((tab, idx) => {
+      const isActive = state.activeTab === tab.id;
+      const clickHandler = tab.id === "home"
+        ? `window.App.selectTab('home')`
+        : tab.id === "reference"
+          ? `window.App.openReference('fasteners')`
+          : `window.App.openTrack('${tab.id}')`;
+
+      return `
+        <li class="subnav-tab-item">
+          <button class="subnav-tab-btn ${isActive ? "active" : ""}" onclick="${clickHandler}">
+            ${escapeHtml(tab.label)}
+          </button>
+          ${tab.flyout ? `
+            <div class="tab-hover-flyout">
+              ${tab.flyout.map((item) => `
+                <a href="#" class="flyout-item" onclick="${item.action}; return false;">
+                  ${escapeHtml(item.title)}
+                  <span class="flyout-item-sub">${escapeHtml(item.sub || "")}</span>
+                </a>
+              `).join("")}
+            </div>
+          ` : ""}
+        </li>
+      `;
+    }).join("");
+  }
+
+  // Render Left Sidebar Tree (FRCDesign.org style collapsible tree in dedicated left column)
+  function renderSidebar() {
+    const sidebar = document.getElementById("course-sidebar");
+    if (!sidebar) return;
+
+    if (state.currentView === "home") {
+      sidebar.style.display = "none";
+      return;
+    }
+
+    sidebar.style.display = "block";
+    sidebar.classList.toggle("collapsed", Boolean(state.sidebarCollapsed));
+
+    const stages = getStages();
+
+    sidebar.innerHTML = `
+      <div class="sidebar-collapsed-rail" onclick="window.App.toggleSidebarCollapse()" title="Expand Course Sidebar">
+        ›
+      </div>
+      <div class="sidebar-inner-content">
+        <div class="sidebar-top-row">
+          <span class="sidebar-section-heading">Learning Course</span>
+          <button class="sidebar-collapse-btn" onclick="window.App.toggleSidebarCollapse()" title="Collapse sidebar">
+            ‹
+          </button>
+        </div>
+        <div class="sidebar-tree">
+          ${stages.map((st) => {
+            const isOpen = Boolean(state.openStagesInSidebar[st.id]);
+            return `
+              <div class="sidebar-stage-group">
+                <button class="sidebar-stage-header" onclick="window.App.toggleStageGroup('${st.id}')">
+                  <span>${escapeHtml(st.code)}: ${escapeHtml(st.title)}</span>
+                  <span style="font-size:0.75rem;color:var(--text-muted);">${isOpen ? "▾" : "▸"}</span>
+                </button>
+                ${isOpen ? `
+                  <ul class="sidebar-stage-lessons">
+                    ${st.lessons.map((l) => {
+                      const isActive = state.currentView !== "reference" && l.id === state.currentLessonId;
+                      const isDone = isLessonCompleted(l);
+                      return `
+                        <li>
+                          <a href="#lesson/${l.id}" class="sidebar-lesson-link ${isActive ? "active" : ""}" onclick="window.App.openLesson('${l.id}'); return false;">
+                            <span>${escapeHtml(l.title)}</span>
+                            ${isDone ? `<span class="sidebar-done-dot" title="Completed"></span>` : ""}
+                          </a>
+                        </li>
+                      `;
+                    }).join("")}
+                  </ul>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // Render Home Page (FRCDesign.org Hero + Citrus Circuits 1678 "TECHNICAL TRAINING" + Stage Cards)
+  function renderHomeView() {
+    const mainEl = document.getElementById("main-canvas");
+    if (!mainEl) return;
+
+    const stages = getStages();
+
+    mainEl.innerHTML = `
+      <div class="home-wrapper">
+        <!-- FRCDesign.org Style Clean Hero -->
+        <section class="frc-hero">
+          <div class="frc-hero-text">
+            <h1 class="frc-hero-title">Spartan Robotics 971 Training</h1>
+            <p class="frc-hero-sub">
+              The learning guide and technical reference for FRC Team 971 and 9584—covering Onshape CAD, manufacturing, electrical, and robot software.
+            </p>
+            <div class="frc-hero-actions">
+              <button class="pill-cta" onclick="window.App.openLesson('welcome-to-971')">
+                <span>Start Learning</span>
+                <span>→</span>
+              </button>
+              ${state.lastViewed ? `
+                <button class="resume-link-quiet" onclick="window.App.resumeLastViewed()">
+                  Resume: ${escapeHtml(state.lastViewed.title)} →
+                </button>
+              ` : ""}
+            </div>
+          </div>
+        </section>
+
+        <!-- Citrus Circuits 1678 Style "TECHNICAL TRAINING" Section -->
+        <section class="citrus-section">
+          <h2 class="citrus-heading">TECHNICAL TRAINING</h2>
+
+          <div class="citrus-row">
+            <div class="citrus-btn-grid">
+              <button class="citrus-track-btn" onclick="window.App.openLesson('nametag-phase-1')">
+                Hardware Design (CAD)
+              </button>
+              <button class="citrus-track-btn" onclick="window.App.openLesson('3d-printer-training')">
+                Hardware Fabrication &amp; 3DP
+              </button>
+              <button class="citrus-track-btn" onclick="window.App.openLesson('elec-week1-intro')">
+                Hardware Electrical
+              </button>
+              <button class="citrus-track-btn" onclick="window.App.openLesson('welcome-to-971')">
+                Onboarding &amp; Safety
+              </button>
+            </div>
+            <div class="citrus-photo-box">
+              <img src="assets/media/intro/image22.png" alt="971 Robot Hardware & Lab Training" />
+            </div>
+          </div>
+
+          <div class="citrus-row">
+            <div class="citrus-photo-box">
+              <img src="assets/media/intro/image28.png" alt="971 Software & Vision Training" />
+            </div>
+            <div class="citrus-btn-grid">
+              <button class="citrus-track-btn" onclick="window.App.openLesson('sw-week1-git-setup')">
+                Software Robot
+              </button>
+              <button class="citrus-track-btn" onclick="window.App.openLesson('gearbox-project')">
+                Gearboxes &amp; Mini-Challenge
+              </button>
+              <button class="citrus-track-btn" onclick="window.App.openLesson('predbot-archetypes')">
+                Full Robot &amp; Crayola CAD
+              </button>
+              <button class="citrus-track-btn" onclick="window.App.openReference('fasteners')">
+                Design Handbook &amp; Calculators
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- FRCDesign.org Style 2-Column Course Stages Grid -->
+        <section>
+          <h2 style="font-size:1.35rem;font-weight:800;margin-bottom:4px;">Recommended Course Order (Stages 1–7)</h2>
+          <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:16px;">
+            Complete stages in order (for example, Name Tag before Gearbox), or jump directly into any topic.
+          </p>
+          <div class="frc-cards-grid">
+            ${stages.map((st) => `
+              <div class="frc-card" onclick="window.App.openLesson('${st.lessons[0].id}')">
+                <div class="frc-card-left">
+                  <div class="frc-card-icon">${st.number}</div>
+                  <div>
+                    <div class="frc-card-title">${escapeHtml(st.code)}: ${escapeHtml(st.title)}</div>
+                    <div class="frc-card-desc">${escapeHtml(st.summary)}</div>
+                  </div>
+                </div>
+                <span class="frc-card-arrow">→</span>
+              </div>
+            `).join("")}
+            <div class="frc-card" onclick="window.App.openReference('fasteners')">
+              <div class="frc-card-left">
+                <div class="frc-card-icon">R</div>
+                <div>
+                  <div class="frc-card-title">Reference Handbook &amp; Calculators</div>
+                  <div class="frc-card-desc">Fastener/hole chart (.201" / .159"), Gear Ratio &amp; Belt C2C (+0.003") calculator, and Onshape keybinds.</div>
+                </div>
+              </div>
+              <span class="frc-card-arrow">→</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    `;
+  }
+
+  // Render Lesson or Quiz View (Clean FRCDesign.org layout)
+  function renderLessonOrQuiz() {
+    const found = findLesson(state.currentLessonId);
+    if (!found) {
+      state.currentView = "home";
+      renderAll();
+      return;
+    }
+
+    const { stage, lesson } = found;
+    state.currentStageId = stage.id;
+    state.openStagesInSidebar[stage.id] = true;
+
+    const disciplineToTab = {
+      onboarding: "learning-course",
+      cad: "cad",
+      manufacturing: "manufacturing",
+      electrical: "electrical",
+      software: "software"
+    };
+    state.activeTab = disciplineToTab[lesson.discipline || stage.discipline] || "learning-course";
+
+    if (lesson.type === "quiz") {
+      renderQuizView(stage, lesson);
+      return;
+    }
+
+    const steps = lesson.steps || [];
+    if (state.currentStepIndex >= steps.length) state.currentStepIndex = 0;
+    if (state.currentStepIndex < 0) state.currentStepIndex = 0;
+
+    const activeStep = steps[state.currentStepIndex];
+
+    state.lastViewed = {
+      stageId: stage.id,
+      stageTitle: `${stage.code}: ${stage.title}`,
+      lessonId: lesson.id,
+      title: lesson.title,
+      stepIndex: state.currentStepIndex
+    };
+    saveState();
+    renderNavigation();
+    renderSidebar();
+
+    const mainEl = document.getElementById("main-canvas");
+    const isFocusMode = state.lessonMode === "focus" && steps.length > 1;
+    const stepsToRender = isFocusMode ? [activeStep] : steps;
+
+    // Prev / Next lesson pagination
+    const allLessons = [];
+    for (const s of getStages()) {
+      for (const l of s.lessons) {
+        allLessons.push({ stage: s, lesson: l });
+      }
+    }
+    const currFlatIdx = allLessons.findIndex((x) => x.lesson.id === lesson.id);
+    const prevLessonObj = currFlatIdx > 0 ? allLessons[currFlatIdx - 1] : null;
+    const nextLessonObj = currFlatIdx < allLessons.length - 1 ? allLessons[currFlatIdx + 1] : null;
+
+    mainEl.innerHTML = `
+      <div class="lesson-container">
+        <div class="lesson-top-bar">
+          <div>
+            <div class="lesson-unit-label">${escapeHtml(stage.code)} — ${escapeHtml(stage.title)}</div>
+            <h1 class="lesson-main-title">${escapeHtml(lesson.title)}</h1>
+          </div>
+          ${steps.length > 1 ? `
+            <div class="mode-toggle-group">
+              <button class="mode-toggle-btn ${state.lessonMode === "scroll" ? "active" : ""}" onclick="window.App.setLessonMode('scroll')">
+                All Steps (${steps.length})
+              </button>
+              <button class="mode-toggle-btn ${state.lessonMode === "focus" ? "active" : ""}" onclick="window.App.setLessonMode('focus')">
+                Step-by-Step (${state.currentStepIndex + 1}/${steps.length})
+              </button>
+            </div>
+          ` : ""}
+        </div>
+
+        ${stepsToRender.map((step) => renderSingleStepSection(step, steps.indexOf(step), steps.length, isFocusMode)).join("")}
+
+        ${lesson.interactiveWidget === "scavenger-hunt" ? renderScavengerHuntWidget() : ""}
+        ${lesson.interactiveWidget === "gearbox-calculator" ? renderGearboxCalculatorWidget() : ""}
+
+        <div class="pagination-row">
+          ${prevLessonObj ? `
+            <div class="pagination-card prev" onclick="window.App.openLesson('${prevLessonObj.lesson.id}')">
+              <span class="pagination-dir">← Previous</span>
+              <span class="pagination-title">${escapeHtml(prevLessonObj.lesson.title)}</span>
+            </div>
+          ` : `<div></div>`}
+          ${nextLessonObj ? `
+            <div class="pagination-card next" onclick="window.App.openLesson('${nextLessonObj.lesson.id}')">
+              <span class="pagination-dir">Next →</span>
+              <span class="pagination-title">${escapeHtml(nextLessonObj.lesson.title)}</span>
+            </div>
+          ` : `<div></div>`}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSingleStepSection(step, stepIdx, totalSteps, isFocusMode) {
+    const isDone = Boolean(state.completedSteps[step.id]);
+    const toolsMap = window.TOOL_ICONS || {};
+
+    let toolsHtml = "";
+    if (step.tools && step.tools.length) {
+      toolsHtml = `
+        <div class="tools-chips-row">
+          ${step.tools.map((tKey) => {
+            const t = toolsMap[tKey];
+            if (!t) return "";
+            return `
+              <div class="tool-chip">
+                <img src="${escapeHtml(t.icon)}" alt="${escapeHtml(t.name)}" loading="lazy" />
+                <span class="tool-chip-name">${escapeHtml(t.name)}</span>
+                <span class="tool-chip-key">${escapeHtml(t.keybind)}</span>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    let calloutsHtml = "";
+    if (step.callouts && step.callouts.length) {
+      calloutsHtml = step.callouts.map((c) => {
+        if (c.type === "quiz") {
+          return `
+            <div class="callout-box">
+              <div class="callout-title">${escapeHtml(c.title)}</div>
+              <details style="margin-top:4px;cursor:pointer;">
+                <summary style="font-weight:600;color:var(--accent);font-size:0.85rem;">Show Answer</summary>
+                <div class="callout-text" style="margin-top:6px;">${escapeHtml(c.text)}</div>
+              </details>
+            </div>
+          `;
+        }
+        return `
+          <div class="callout-box ${escapeHtml(c.type || "note")}">
+            <div class="callout-title">${escapeHtml(c.title)}</div>
+            <div class="callout-text">${escapeHtml(c.text)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    let imagesHtml = "";
+    if (step.images && step.images.length) {
+      imagesHtml = `
+        <div class="step-images-grid">
+          ${step.images.map((img) => `
+            <figure class="step-figure" onclick="window.App.openLightbox('${escapeHtml(img.src)}', '${escapeHtml(img.caption || "")}')">
+              <div class="step-figure-img-wrap">
+                <img src="${escapeHtml(img.src)}" alt="${escapeHtml(img.caption || step.title)}" loading="lazy" />
+              </div>
+              ${img.caption ? `<figcaption>${escapeHtml(img.caption)}</figcaption>` : ""}
+            </figure>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    let focusControls = "";
+    if (isFocusMode) {
+      const hasPrev = stepIdx > 0;
+      const hasNext = stepIdx < totalSteps - 1;
+      focusControls = `
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+          <button class="action-link-btn" ${hasPrev ? "" : "disabled style='opacity:0.4;cursor:default;'"} onclick="${hasPrev ? `window.App.goToStep(${stepIdx - 1})` : ""}">
+            ← Previous Step
+          </button>
+          <span style="font-size:0.8rem;color:var(--text-muted);">Step ${stepIdx + 1} of ${totalSteps}</span>
+          ${hasNext ? `
+            <button class="btn-primary" onclick="window.App.completeAndNextStep('${step.id}', ${stepIdx + 1})">
+              Next Step →
+            </button>
+          ` : `
+            <button class="btn-primary" onclick="window.App.toggleStepComplete('${step.id}')">
+              ${isDone ? "Completed" : "Mark Complete"}
+            </button>
+          `}
+        </div>
+      `;
+    }
+
+    return `
+      <section class="step-section" id="step-${step.id}">
+        <div class="step-section-header">
+          <h2 class="step-section-title">${escapeHtml(step.title)}</h2>
+          <button class="step-check-btn ${isDone ? "completed" : ""}" onclick="window.App.toggleStepComplete('${step.id}')">
+            ${isDone ? "Completed" : "Mark Complete"}
+          </button>
+        </div>
+        <div class="step-body">${formatRichText(step.body)}</div>
+        ${toolsHtml}
+        ${calloutsHtml}
+        ${imagesHtml}
+        ${renderVideoSection(step)}
+        ${focusControls}
+      </section>
+    `;
+  }
+
+  // Render Practice Quiz (Clean Khan Academy style, zero emojis)
+  function renderQuizView(stage, lesson) {
+    const quiz = (window.PRACTICE_QUIZZES || {})[lesson.quizId];
+    if (!quiz) return;
+
+    if (quizRuntime.quizId !== quiz.id) {
+      quizRuntime = {
+        quizId: quiz.id,
+        started: false,
+        qIndex: 0,
+        selectedOption: null,
+        checked: false,
+        showHint: false,
+        correctCount: 0
+      };
+    }
+
+    state.lastViewed = {
+      stageId: stage.id,
+      stageTitle: `${stage.code}: ${stage.title}`,
+      lessonId: lesson.id,
+      title: lesson.title,
+      stepIndex: 0
+    };
+    saveState();
+    renderNavigation();
+    renderSidebar();
+
+    const mainEl = document.getElementById("main-canvas");
+    const totalQ = quiz.questions.length;
+
+    if (!quizRuntime.started) {
+      mainEl.innerHTML = `
+        <div class="lesson-container">
+          <div class="lesson-top-bar">
+            <div>
+              <div class="lesson-unit-label">${escapeHtml(stage.code)} — Practice</div>
+              <h1 class="lesson-main-title">${escapeHtml(quiz.title)}</h1>
+            </div>
+          </div>
+
+          <div class="ka-quiz-banner">
+            <h2>Ready to practice?</h2>
+            <p>${totalQ} questions</p>
+            <button class="btn-primary" style="background:#ffffff;color:#1865f2 !important;padding:10px 24px;font-weight:700;" onclick="window.App.startQuiz()">
+              Start Practice →
+            </button>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    const q = quiz.questions[quizRuntime.qIndex];
+    const letters = ["A", "B", "C", "D"];
+
+    mainEl.innerHTML = `
+      <div class="lesson-container">
+        <div class="lesson-top-bar">
+          <div>
+            <div class="lesson-unit-label">${escapeHtml(stage.code)} — Practice</div>
+            <h1 class="lesson-main-title">${escapeHtml(quiz.title)}</h1>
+          </div>
+        </div>
+
+        <div class="ka-question-card">
+          <div class="ka-q-progress">Question ${quizRuntime.qIndex + 1} of ${totalQ}</div>
+          <div class="ka-q-prompt">${escapeHtml(q.prompt)}</div>
+          <div class="ka-options-list">
+            ${q.options.map((opt, idx) => {
+              let cls = "";
+              if (quizRuntime.selectedOption === idx) cls = "selected";
+              if (quizRuntime.checked) {
+                if (idx === q.correctIndex) cls = "correct";
+                else if (quizRuntime.selectedOption === idx) cls = "wrong";
+              }
+              return `
+                <button class="ka-option-btn ${cls}" onclick="window.App.selectQuizOption(${idx})" ${quizRuntime.checked ? "disabled" : ""}>
+                  <span class="ka-letter-circle">${letters[idx] || idx + 1}</span>
+                  <span>${escapeHtml(opt)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          ${quizRuntime.showHint && !quizRuntime.checked ? `
+            <div class="callout-box" style="margin-bottom:14px;">
+              <div class="callout-title">Hint</div>
+              <div class="callout-text">${escapeHtml(q.hint)}</div>
+            </div>
+          ` : ""}
+
+          ${quizRuntime.checked ? `
+            <div class="callout-box ${quizRuntime.selectedOption === q.correctIndex ? "tip" : "warning"}" style="margin-bottom:14px;">
+              <div class="callout-title">
+                ${quizRuntime.selectedOption === q.correctIndex ? "Correct" : "Explanation"}
+              </div>
+              <div class="callout-text">${escapeHtml(q.explanation)}</div>
+            </div>
+          ` : ""}
+
+          <div style="display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--border-subtle);">
+            <button class="action-link-btn" onclick="window.App.toggleQuizHint()">
+              ${quizRuntime.showHint ? "Hide Hint" : "Show Hint"}
+            </button>
+            <div>
+              ${!quizRuntime.checked ? `
+                <button class="btn-primary" onclick="window.App.checkQuizAnswer()" ${quizRuntime.selectedOption === null ? "disabled style='opacity:0.5;cursor:default;'" : ""}>
+                  Check Answer
+                </button>
+              ` : `
+                <button class="btn-primary" onclick="window.App.nextQuizQuestion()">
+                  ${quizRuntime.qIndex < totalQ - 1 ? "Next Question →" : "Finish →"}
+                </button>
+              `}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderScavengerHuntWidget() {
+    const v1 = (window.REFERENCE_DATA && window.REFERENCE_DATA.scavengerHuntV1) || [];
+    const v2 = (window.REFERENCE_DATA && window.REFERENCE_DATA.scavengerHuntV2) || [];
+
+    const renderList = (items, title) => {
+      const doneCount = items.filter((it) => state.scavengerChecked[it.id]).length;
+      return `
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="font-size:1rem;font-weight:700;">${escapeHtml(title)}</h3>
+            <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">${doneCount} / ${items.length}</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            ${items.map((it) => {
+              const checked = Boolean(state.scavengerChecked[it.id]);
+              return `
+                <label style="display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:6px;border:1px solid var(--border-subtle);background:${checked ? "var(--green-soft)" : "var(--bg-page)"};cursor:pointer;">
+                  <input type="checkbox" ${checked ? "checked" : ""} onchange="window.App.toggleScavengerItem('${it.id}')" style="margin-top:4px;" />
+                  <div>
+                    <div style="font-weight:600;font-size:0.88rem;">${escapeHtml(it.name)}</div>
+                    <div style="font-size:0.78rem;color:var(--text-secondary);">${escapeHtml(it.hint)}</div>
+                  </div>
+                </label>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    };
+
+    return `
+      <div class="widget-panel">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;">
+          ${renderList(v1, "List V1")}
+          ${renderList(v2, "List V2")}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGearboxCalculatorWidget() {
+    return `
+      <div class="widget-panel" id="gearbox-calc-widget">
+        <h3 style="font-size:1.1rem;font-weight:700;margin-bottom:4px;">Gear Ratio &amp; Belt C2C (+0.003") Calculator</h3>
+        <p style="font-size:0.84rem;color:var(--text-secondary);">
+          Compute 1- or 2-stage reductions, 20 DP gear center distances, and HTD 5mm belt C2C with the 971 +0.003 in oversize.
+        </p>
+
+        <div class="calc-grid">
+          <div class="calc-field">
+            <label>Motor</label>
+            <select id="calc-motor" onchange="window.App.updateCalculator()">
+              <option value="6000">Kraken X60 (6000 RPM)</option>
+              <option value="5800">Kraken X60 FOC (5800 RPM)</option>
+              <option value="6380">Falcon 500 (6380 RPM)</option>
+              <option value="5676">REV NEO (5676 RPM)</option>
+            </select>
+          </div>
+          <div class="calc-field">
+            <label>Stage 1 Driving Teeth (N1)</label>
+            <input type="number" id="calc-n1" value="12" min="8" max="120" oninput="window.App.updateCalculator()" />
+          </div>
+          <div class="calc-field">
+            <label>Stage 1 Driven Teeth (N2)</label>
+            <input type="number" id="calc-n2" value="60" min="8" max="120" oninput="window.App.updateCalculator()" />
+          </div>
+          <div class="calc-field">
+            <label>Stage 2 Driving Teeth (1 = None)</label>
+            <input type="number" id="calc-n3" value="18" min="1" max="120" oninput="window.App.updateCalculator()" />
+          </div>
+          <div class="calc-field">
+            <label>Stage 2 Driven Teeth (1 = None)</label>
+            <input type="number" id="calc-n4" value="36" min="1" max="120" oninput="window.App.updateCalculator()" />
+          </div>
+          <div class="calc-field">
+            <label>Belt Teeth (HTD 5mm)</label>
+            <input type="number" id="calc-belt-teeth" value="70" min="20" max="300" oninput="window.App.updateCalculator()" />
+          </div>
+        </div>
+
+        <div class="calc-results-row" id="calc-results-box"></div>
+      </div>
+    `;
+  }
+
+  function updateCalculator() {
+    const box = document.getElementById("calc-results-box");
+    if (!box) return;
+    const rpm = parseFloat(document.getElementById("calc-motor")?.value || 6000);
+    const n1 = Math.max(1, parseFloat(document.getElementById("calc-n1")?.value || 12));
+    const n2 = Math.max(1, parseFloat(document.getElementById("calc-n2")?.value || 60));
+    const n3 = Math.max(1, parseFloat(document.getElementById("calc-n3")?.value || 1));
+    const n4 = Math.max(1, parseFloat(document.getElementById("calc-n4")?.value || 1));
+    const beltTeeth = Math.max(10, parseFloat(document.getElementById("calc-belt-teeth")?.value || 70));
+
+    const ratio1 = n2 / n1;
+    const ratio2 = n4 / n3;
+    const totalRatio = ratio1 * ratio2;
+    const outRpm = rpm / totalRatio;
+    const gearC2C = (n1 + n2) / 40.0;
+
+    const pitchIn = 5.0 / 25.4;
+    const beltLength = beltTeeth * pitchIn;
+    const avgTeeth = (n1 + n2) / 2.0;
+    const diffTeeth = Math.abs(n2 - n1);
+    const rawBeltC2C = (beltLength - avgTeeth * pitchIn) / 2.0 - (Math.pow(diffTeeth * pitchIn, 2) / (8 * Math.PI * Math.PI * Math.max(1, (beltLength - avgTeeth * pitchIn) / 2.0)));
+    const validBelt = rawBeltC2C > 0.5;
+    const c2c971 = rawBeltC2C + 0.003;
+
+    box.innerHTML = `
+      <div class="calc-stat-card">
+        <div class="calc-stat-label">Total Ratio</div>
+        <div class="calc-stat-val">${totalRatio.toFixed(2)} : 1</div>
+      </div>
+      <div class="calc-stat-card">
+        <div class="calc-stat-label">Output Speed</div>
+        <div class="calc-stat-val">${Math.round(outRpm)} RPM</div>
+      </div>
+      <div class="calc-stat-card">
+        <div class="calc-stat-label">20 DP Gear C2C</div>
+        <div class="calc-stat-val">${gearC2C.toFixed(3)} in</div>
+      </div>
+      <div class="calc-stat-card">
+        <div class="calc-stat-label">971 Belt C2C (+0.003")</div>
+        <div class="calc-stat-val">${validBelt ? c2c971.toFixed(3) + " in" : "N/A"}</div>
+      </div>
+    `;
+  }
+
+  function renderReferenceView(sectionFocus) {
+    const mainEl = document.getElementById("main-canvas");
+    if (!mainEl) return;
+
+    const fasteners = (window.REFERENCE_DATA && window.REFERENCE_DATA.fastenersAndHoles) || [];
+    const toolsMap = window.TOOL_ICONS || {};
+
+    mainEl.innerHTML = `
+      <div class="lesson-container">
+        <div class="lesson-top-bar">
+          <div>
+            <div class="lesson-unit-label">Reference Handbook</div>
+            <h1 class="lesson-main-title">Fasteners, Calculator &amp; Keybinds</h1>
+          </div>
+        </div>
+
+        <section class="step-section" id="ref-fasteners">
+          <h2 class="step-section-title" style="margin-bottom:12px;">971 Fasteners &amp; Hole Sizes (.201" Clearance / .159" Tap)</h2>
+          <div style="overflow-x:auto;">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Fastener / Feature</th>
+                  <th>Spec</th>
+                  <th>971 Clearance Hole</th>
+                  <th>Tap Drill</th>
+                  <th>Tools</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${fasteners.map((f) => `
+                  <tr>
+                    <td><strong>${escapeHtml(f.item)}</strong></td>
+                    <td>${escapeHtml(f.spec)}</td>
+                    <td><strong>${escapeHtml(f.clearanceClose)}</strong></td>
+                    <td><code>${escapeHtml(f.tapDrill)}</code></td>
+                    <td>${escapeHtml(f.tools)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="step-section" id="ref-calculator">
+          ${renderGearboxCalculatorWidget()}
+        </section>
+
+        <section class="step-section" id="ref-keybinds">
+          <h2 class="step-section-title" style="margin-bottom:10px;">Onshape Tool Keybinds</h2>
+          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px;">
+            Shortcuts: <code>Y</code> = Hide part, <code>Shift + Y</code> = Unhide, <code>Shift + T</code> = Transparent, <code>Alt + C</code> = Search tools.
+          </p>
+          <div class="tools-chips-row">
+            ${Object.keys(toolsMap).map((k) => {
+              const t = toolsMap[k];
+              return `
+                <div class="tool-chip">
+                  <img src="${escapeHtml(t.icon)}" alt="${escapeHtml(t.name)}" />
+                  <span class="tool-chip-name">${escapeHtml(t.name)}</span>
+                  <span class="tool-chip-key">${escapeHtml(t.keybind)}</span>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      </div>
+    `;
+
+    updateCalculator();
+    if (sectionFocus) {
+      setTimeout(() => {
+        const el = document.getElementById(`ref-${sectionFocus}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+    }
+  }
+
+  function renderAll() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    renderNavigation();
+    renderSidebar();
+    if (state.currentView === "lesson" || state.currentView === "quiz") {
+      renderLessonOrQuiz();
+      if (state.currentLessonId === "gearbox-project") {
+        updateCalculator();
+      }
+    } else if (state.currentView === "reference") {
+      renderReferenceView();
+    } else {
+      renderHomeView();
+    }
+  }
+
+  window.App = {
+    selectTab(tabId) {
+      state.activeTab = tabId;
+      state.currentView = "home";
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    openTrack(trackId) {
+      const firstLessonByTrack = {
+        "learning-course": "welcome-to-971",
+        "cad": "nametag-phase-1",
+        "manufacturing": "3d-printer-training",
+        "electrical": "elec-week1-intro",
+        "software": "sw-week1-git-setup"
+      };
+      const target = firstLessonByTrack[trackId] || "welcome-to-971";
+      this.openLesson(target, 0);
+    },
+
+    openReference(sectionFocus) {
+      state.activeTab = "reference";
+      state.currentView = "reference";
+      saveState();
+      renderNavigation();
+      renderSidebar();
+      renderReferenceView(sectionFocus);
+    },
+
+    openLesson(lessonId, stepIdx = 0) {
+      const found = findLesson(lessonId);
+      if (!found) return;
+      state.currentStageId = found.stage.id;
+      state.currentLessonId = lessonId;
+      state.currentStepIndex = stepIdx;
+      state.currentView = found.lesson.type === "quiz" ? "quiz" : "lesson";
+      if (found.lesson.type === "quiz") {
+        quizRuntime.quizId = null;
+      }
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    resumeLastViewed() {
+      if (!state.lastViewed) return;
+      this.openLesson(state.lastViewed.lessonId, state.lastViewed.stepIndex || 0);
+    },
+
+    setLessonMode(mode) {
+      state.lessonMode = mode;
+      saveState();
+      renderLessonOrQuiz();
+    },
+
+    goToStep(idx) {
+      state.currentStepIndex = idx;
+      saveState();
+      renderLessonOrQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    toggleStepComplete(stepId) {
+      if (state.completedSteps[stepId]) {
+        delete state.completedSteps[stepId];
+      } else {
+        state.completedSteps[stepId] = true;
+      }
+      saveState();
+      renderLessonOrQuiz();
+    },
+
+    completeAndNextStep(stepId, nextIdx) {
+      state.completedSteps[stepId] = true;
+      state.currentStepIndex = nextIdx;
+      saveState();
+      renderLessonOrQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    toggleSidebarCollapse() {
+      state.sidebarCollapsed = !state.sidebarCollapsed;
+      saveState();
+      renderSidebar();
+    },
+
+    toggleStageGroup(stageId) {
+      state.openStagesInSidebar[stageId] = !state.openStagesInSidebar[stageId];
+      saveState();
+      renderSidebar();
+    },
+
+    toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      document.documentElement.setAttribute("data-theme", state.theme);
+    },
+
+    toggleScavengerItem(id) {
+      state.scavengerChecked[id] = !state.scavengerChecked[id];
+      saveState();
+      renderLessonOrQuiz();
+    },
+
+    updateCalculator,
+
+    startQuiz() {
+      quizRuntime.started = true;
+      quizRuntime.qIndex = 0;
+      quizRuntime.selectedOption = null;
+      quizRuntime.checked = false;
+      quizRuntime.showHint = false;
+      quizRuntime.correctCount = 0;
+      renderLessonOrQuiz();
+    },
+
+    selectQuizOption(idx) {
+      if (quizRuntime.checked) return;
+      quizRuntime.selectedOption = idx;
+      renderLessonOrQuiz();
+    },
+
+    toggleQuizHint() {
+      quizRuntime.showHint = !quizRuntime.showHint;
+      renderLessonOrQuiz();
+    },
+
+    checkQuizAnswer() {
+      if (quizRuntime.selectedOption === null) return;
+      const quiz = window.PRACTICE_QUIZZES[quizRuntime.quizId];
+      const q = quiz.questions[quizRuntime.qIndex];
+      quizRuntime.checked = true;
+      if (quizRuntime.selectedOption === q.correctIndex) {
+        quizRuntime.correctCount++;
+      }
+      renderLessonOrQuiz();
+    },
+
+    nextQuizQuestion() {
+      const quiz = window.PRACTICE_QUIZZES[quizRuntime.quizId];
+      if (quizRuntime.qIndex < quiz.questions.length - 1) {
+        quizRuntime.qIndex++;
+        quizRuntime.selectedOption = null;
+        quizRuntime.checked = false;
+        quizRuntime.showHint = false;
+        renderLessonOrQuiz();
+      } else {
+        state.completedQuizzes[quiz.id] = {
+          score: quizRuntime.correctCount,
+          total: quiz.questions.length
+        };
+        saveState();
+        quizRuntime.started = false;
+        renderLessonOrQuiz();
+      }
+    },
+
+    openLightbox(src, caption) {
+      const modal = document.getElementById("lightbox-modal");
+      const img = document.getElementById("lightbox-img");
+      const cap = document.getElementById("lightbox-caption");
+      if (modal && img && cap) {
+        img.src = src;
+        cap.textContent = caption || "";
+        modal.classList.add("open");
+      }
+    },
+
+    closeModals() {
+      document.querySelectorAll(".modal-backdrop").forEach((m) => m.classList.remove("open"));
+    },
+
+    openSearch() {
+      const modal = document.getElementById("search-modal");
+      const input = document.getElementById("search-input");
+      if (modal && input) {
+        modal.classList.add("open");
+        input.value = "";
+        this.runSearch("");
+        setTimeout(() => input.focus(), 50);
+      }
+    },
+
+    runSearch(query) {
+      const box = document.getElementById("search-results");
+      if (!box) return;
+      const q = (query || "").trim().toLowerCase();
+      const results = [];
+
+      for (const stage of getStages()) {
+        for (const lesson of stage.lessons) {
+          if (!q || lesson.title.toLowerCase().includes(q) || (lesson.subtitle || "").toLowerCase().includes(q)) {
+            results.push({
+              title: lesson.title,
+              crumb: `${stage.code}`,
+              snippet: lesson.subtitle || stage.summary,
+              action: () => { this.closeModals(); this.openLesson(lesson.id, 0); }
+            });
+          }
+          if (lesson.steps && q) {
+            lesson.steps.forEach((st, idx) => {
+              if (st.title.toLowerCase().includes(q) || (st.body || "").toLowerCase().includes(q)) {
+                results.push({
+                  title: `${st.title} — ${lesson.title}`,
+                  crumb: `${stage.code}`,
+                  snippet: st.body.replace(/[#*`]/g, "").slice(0, 120),
+                  action: () => { this.closeModals(); this.openLesson(lesson.id, idx); }
+                });
+              }
+            });
+          }
+        }
+      }
+
+      window._searchCallbacks = results.map((r) => r.action);
+      box.innerHTML = results.slice(0, 10).map((r, i) => `
+        <div class="search-result-item" onclick="window._searchCallbacks[${i}]()">
+          <div style="font-size:0.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;">${escapeHtml(r.crumb)}</div>
+          <div style="font-weight:600;font-size:0.92rem;color:var(--text-primary);">${escapeHtml(r.title)}</div>
+          <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(r.snippet)}</div>
+        </div>
+      `).join("") || `<div style="padding:12px;color:var(--text-muted);">No matching results.</div>`;
+    },
+
+    openMentorStudio(defaultStepId) {
+      const modal = document.getElementById("studio-modal");
+      const selectEl = document.getElementById("studio-step-select");
+      const urlEl = document.getElementById("studio-video-url");
+      const capEl = document.getElementById("studio-video-caption");
+      if (!modal || !selectEl) return;
+
+      const allSteps = [];
+      for (const s of getStages()) {
+        for (const l of s.lessons) {
+          if (l.steps) {
+            l.steps.forEach((st) => {
+              allSteps.push({
+                id: st.id,
+                label: `[${s.code}] ${l.title} — ${st.title}`,
+                videoUrl: (state.customVideos[st.id] && state.customVideos[st.id].url) || st.videoUrl || "",
+                videoCaption: (state.customVideos[st.id] && state.customVideos[st.id].caption) || st.videoCaption || ""
+              });
+            });
+          }
+        }
+      }
+
+      selectEl.innerHTML = allSteps.map((st) => `
+        <option value="${st.id}" ${st.id === defaultStepId ? "selected" : ""}>${escapeHtml(st.label)}</option>
+      `).join("");
+
+      const syncFields = () => {
+        const picked = allSteps.find((x) => x.id === selectEl.value) || allSteps[0];
+        if (picked) {
+          urlEl.value = picked.videoUrl;
+          capEl.value = picked.videoCaption;
+        }
+      };
+      selectEl.onchange = syncFields;
+      syncFields();
+      modal.classList.add("open");
+    },
+
+    saveMentorVideo() {
+      const selectEl = document.getElementById("studio-step-select");
+      const urlEl = document.getElementById("studio-video-url");
+      const capEl = document.getElementById("studio-video-caption");
+      if (!selectEl || !urlEl) return;
+
+      const stepId = selectEl.value;
+      const url = urlEl.value.trim();
+      const caption = capEl.value.trim();
+
+      if (url) {
+        state.customVideos[stepId] = { url, caption };
+      } else {
+        delete state.customVideos[stepId];
+      }
+      saveState();
+      this.closeModals();
+      renderAll();
+    },
+
+    exportVideoConfig() {
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.customVideos, null, 2));
+      const a = document.createElement("a");
+      a.setAttribute("href", dataStr);
+      a.setAttribute("download", "971-custom-videos.json");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+  };
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      window.App.openSearch();
+    } else if (e.key === "Escape") {
+      window.App.closeModals();
+    } else if (state.currentView === "lesson" && state.lessonMode === "focus" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+      const found = findLesson(state.currentLessonId);
+      const maxSteps = found?.lesson?.steps?.length || 0;
+      if (e.key === "ArrowRight" && state.currentStepIndex < maxSteps - 1) {
+        window.App.goToStep(state.currentStepIndex + 1);
+      } else if (e.key === "ArrowLeft" && state.currentStepIndex > 0) {
+        window.App.goToStep(state.currentStepIndex - 1);
+      }
+    }
+  });
+
+  document.addEventListener("mouseover", (e) => {
+    const target = e.target.closest(".glossary-term");
+    const tooltip = document.getElementById("glossary-tooltip");
+    if (!tooltip) return;
+    if (target) {
+      const term = target.getAttribute("data-term");
+      const def = (window.GLOSSARY_TERMS || {})[term];
+      if (def) {
+        tooltip.innerHTML = `<strong style="display:block;margin-bottom:2px;">${escapeHtml(term)}</strong>${escapeHtml(def)}`;
+        tooltip.style.display = "block";
+        const rect = target.getBoundingClientRect();
+        tooltip.style.left = Math.min(window.innerWidth - 300, Math.max(12, rect.left)) + "px";
+        tooltip.style.top = (rect.bottom + 8) + "px";
+      }
+    } else {
+      tooltip.style.display = "none";
+    }
+  });
+
+  window.addEventListener("DOMContentLoaded", () => {
+    const hash = window.location.hash || "";
+    if (hash.startsWith("#lesson/")) {
+      const lid = hash.replace("#lesson/", "").trim();
+      if (findLesson(lid)) {
+        state.currentLessonId = lid;
+        const found = findLesson(lid);
+        state.currentStageId = found.stage.id;
+        state.currentView = found.lesson.type === "quiz" ? "quiz" : "lesson";
+      }
+    }
+    renderAll();
+  });
+})();

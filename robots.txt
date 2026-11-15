@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jupiter240.github.io/frc971-training/sitemap.xml

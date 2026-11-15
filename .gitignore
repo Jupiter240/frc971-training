@@ -1,0 +1,9 @@
+# Raw training archive & unreferenced slide backups (contains mentor docs / PII)
+*.zip
+Training/
+.unreferenced_assets_backup/
+
+# OS & Editor files
+.DS_Store
+.vscode/
+.idea/
