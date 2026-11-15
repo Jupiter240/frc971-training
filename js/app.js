@@ -90,13 +90,17 @@
       .replace(/\\text\{([^}]+)\}/g, "$1")
       .replace(/\\operatorname\{([^}]+)\}/g, "$1")
       .replace(/\\underbrace\{([^}]+)\}_\{([^}]+)\}/g, "($1)<sub>[$2]</sub>")
+      .replace(/_\{([^}]+)\}/g, "<sub>$1</sub>")
+      .replace(/_([A-Za-z0-9])/g, "<sub>$1</sub>")
+      .replace(/\^\\circ/g, "°")
+      .replace(/\^\{([^}]+)\}/g, "<sup>$1</sup>")
+      .replace(/\^([A-Za-z0-9])/g, "<sup>$1</sup>")
       .replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1) / ($2)")
       .replace(/\\cdot/g, "·")
       .replace(/\\times/g, "×")
       .replace(/\\approx/g, "≈")
       .replace(/\\Omega/g, "Ω")
       .replace(/\\rightarrow/g, "→")
-      .replace(/\^\\circ/g, "°")
       .replace(/\\int/g, "∫")
       .replace(/\\dot\{r\}/g, "ṙ")
       .replace(/\\,/g, " ");
@@ -110,20 +114,37 @@
       return `@@INLINECODE_${idx}@@`;
     });
 
+    out = out.replace(/\$([^$\n]+)\$/g, (_, math) => {
+      const idx = codes.length;
+      codes.push(`<span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;">${formatMathTex(math)}</span>`);
+      return `@@INLINECODE_${idx}@@`;
+    });
+
     out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
     out = out.replace(/(https?:\/\/[^\s)<]+)/g, (url) => {
-      return `<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+      const idx = codes.length;
+      codes.push(`<a href="${url}" target="_blank" rel="noopener">${url}</a>`);
+      return `@@INLINECODE_${idx}@@`;
     });
 
     const glossary = window.GLOSSARY_TERMS || {};
-    Object.keys(glossary).forEach((term) => {
-      const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const regex = new RegExp(`\\b(${escapedTerm})\\b(?![^<]*>)`, "i");
-      out = out.replace(regex, (match) => {
-        return `<span class="glossary-term" data-term="${escapeHtml(term)}">${match}</span>`;
+    const glossaryPlaceholders = [];
+    Object.keys(glossary)
+      .sort((a, b) => b.length - a.length)
+      .forEach((term) => {
+        const escapedTerm = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`\\b(${escapedTerm})\\b(?![^<]*>)`, "i");
+        out = out.replace(regex, (match) => {
+          const gIdx = glossaryPlaceholders.length;
+          glossaryPlaceholders.push(`<span class="glossary-term" data-term="${escapeHtml(term)}">${match}</span>`);
+          return `@@GLOSSARY_${gIdx}@@`;
+        });
       });
+
+    glossaryPlaceholders.forEach((gHtml, idx) => {
+      out = out.replace(`@@GLOSSARY_${idx}@@`, gHtml);
     });
 
     codes.forEach((c, idx) => {
@@ -145,11 +166,9 @@
     });
 
     text = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
-      return `<div style="margin:10px 0;padding:8px 12px;background:var(--bg-subtle);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-weight:600;text-align:center;">${formatMathTex(math.trim())}</div>`;
-    });
-
-    text = text.replace(/\$([^$\n]+)\$/g, (_, math) => {
-      return `<span style="font-family:ui-monospace,Menlo,monospace;font-weight:600;">${formatMathTex(math)}</span>`;
+      const idx = codeBlocks.length;
+      codeBlocks.push(`<div style="margin:10px 0;padding:8px 12px;background:var(--bg-subtle);border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-weight:600;text-align:center;">${formatMathTex(math.trim())}</div>`);
+      return `\n@@CODEBLOCK_${idx}@@\n`;
     });
 
     const lines = text.split("\n");
@@ -163,6 +182,7 @@
     }
 
     for (let rawLine of lines) {
+      const isSubBullet = /^\s{2,}[-*]\s+/.test(rawLine);
       const line = rawLine.trim();
       if (!line) {
         closeLists();
@@ -179,7 +199,8 @@
       } else if (line.startsWith("- ") || line.startsWith("* ")) {
         if (inOl) { html += "</ol>"; inOl = false; }
         if (!inUl) { html += "<ul>"; inUl = true; }
-        html += `<li>${formatInline(line.slice(2))}</li>`;
+        const subStyle = isSubBullet ? ` style="margin-left:20px;list-style-type:circle;"` : "";
+        html += `<li${subStyle}>${formatInline(line.slice(2))}</li>`;
       } else if (/^\d+\.\s+/.test(line)) {
         if (inUl) { html += "</ul>"; inUl = false; }
         if (!inOl) { html += "<ol>"; inOl = true; }
@@ -1070,6 +1091,9 @@
     selectTab(tabId) {
       state.activeTab = tabId;
       state.currentView = "home";
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", "#home");
+      }
       saveState();
       renderAll();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1090,6 +1114,9 @@
     openReference(sectionFocus) {
       state.activeTab = "reference";
       state.currentView = "reference";
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", `#reference/${sectionFocus || "fasteners"}`);
+      }
       saveState();
       renderNavigation();
       renderSidebar();
@@ -1105,6 +1132,9 @@
       state.currentView = found.lesson.type === "quiz" ? "quiz" : "lesson";
       if (found.lesson.type === "quiz") {
         quizRuntime.quizId = null;
+      }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", `#lesson/${lessonId}`);
       }
       saveState();
       renderAll();
@@ -1281,8 +1311,44 @@
         }
       }
 
+      if (q) {
+        (window.FASTENER_TABLE || []).forEach((row) => {
+          const hay = `${row.fastener} ${row.clearanceHole} ${row.tapDrill} ${row.wrenchOrHex}`.toLowerCase();
+          if (hay.includes(q)) {
+            results.push({
+              title: `Fastener & Hole Spec: ${row.fastener}`,
+              crumb: "Reference Handbook",
+              snippet: `Clearance: ${row.clearanceHole} | Tap: ${row.tapDrill} | Tool: ${row.wrenchOrHex}`,
+              action: () => { this.closeModals(); this.openReference("fasteners"); }
+            });
+          }
+        });
+
+        Object.values(window.TOOL_ICONS || {}).forEach((t) => {
+          if (`${t.name} ${t.keybind}`.toLowerCase().includes(q)) {
+            results.push({
+              title: `Onshape Tool: ${t.name} (${t.keybind})`,
+              crumb: "Reference Handbook",
+              snippet: `Keyboard shortcut / location: ${t.keybind}`,
+              action: () => { this.closeModals(); this.openReference("keybinds"); }
+            });
+          }
+        });
+
+        Object.entries(window.GLOSSARY_TERMS || {}).forEach(([term, def]) => {
+          if (`${term} ${def}`.toLowerCase().includes(q)) {
+            results.push({
+              title: `Glossary: ${term}`,
+              crumb: "Engineering Reference",
+              snippet: def,
+              action: () => { this.closeModals(); this.openReference("fasteners"); }
+            });
+          }
+        });
+      }
+
       window._searchCallbacks = results.map((r) => r.action);
-      box.innerHTML = results.slice(0, 10).map((r, i) => `
+      box.innerHTML = results.slice(0, 12).map((r, i) => `
         <div class="search-result-item" onclick="window._searchCallbacks[${i}]()">
           <div style="font-size:0.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;">${escapeHtml(r.crumb)}</div>
           <div style="font-weight:600;font-size:0.92rem;color:var(--text-primary);">${escapeHtml(r.title)}</div>
@@ -1397,17 +1463,31 @@
     }
   });
 
-  window.addEventListener("DOMContentLoaded", () => {
+  function applyHashRoute() {
     const hash = window.location.hash || "";
     if (hash.startsWith("#lesson/")) {
       const lid = hash.replace("#lesson/", "").trim();
-      if (findLesson(lid)) {
+      const found = findLesson(lid);
+      if (found) {
         state.currentLessonId = lid;
-        const found = findLesson(lid);
         state.currentStageId = found.stage.id;
         state.currentView = found.lesson.type === "quiz" ? "quiz" : "lesson";
       }
+    } else if (hash.startsWith("#reference")) {
+      const focus = hash.replace("#reference/", "").replace("#reference", "").trim();
+      state.activeTab = "reference";
+      state.currentView = "reference";
+      renderNavigation();
+      renderSidebar();
+      renderReferenceView(focus || "fasteners");
+      return;
+    } else if (hash === "#home") {
+      state.activeTab = "home";
+      state.currentView = "home";
     }
     renderAll();
-  });
+  }
+
+  window.addEventListener("hashchange", applyHashRoute);
+  window.addEventListener("DOMContentLoaded", applyHashRoute);
 })();

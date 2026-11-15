@@ -128,7 +128,7 @@ window.CURRICULUM_STAGES_PART2 = [
           {
             id: "elec-multimeter",
             title: "Week 5: Multimeter Debugging",
-            body: "- **Continuity Mode** *(Power OFF)*: Beeps at $0\\,\\Omega$. Check for broken wires and verify `+12V` and `GND` are not shorted before plugging in a battery.\n- **DC Voltage Mode** *(Power ON)*: Measure battery voltage ($>12.4\\text{ V}$) and PDH port outputs.\n- **Resistance Mode** *(Power OFF)*: Measure between CAN High (Yellow) and CAN Low (Green):\n  - `$60\\,\\Omega$`: Healthy (two $120\\,\\Omega$ resistors in parallel)\n  - `$120\\,\\Omega$`: One termination resistor missing/unplugged\n  - `OL`: Open circuit / broken wire"
+            body: "- **Continuity Mode** *(Power OFF)*: Beeps at $0\\,\\Omega$. Check for broken wires and verify `+12V` and `GND` are not shorted before plugging in a battery.\n- **DC Voltage Mode** *(Power ON)*: Measure battery voltage ($>12.4\\text{ V}$) and PDH port outputs.\n- **Resistance Mode** *(Power OFF)*: Measure between CAN High (Yellow) and CAN Low (Green):\n  - `60 Ω`: Healthy (two $120\\,\\Omega$ resistors in parallel)\n  - `120 Ω`: One termination resistor missing/unplugged\n  - `OL`: Open circuit / broken wire"
           }
         ]
       },
