@@ -490,6 +490,7 @@ window.CURRICULUM_STAGES_PART1 = [
         subtitle: "Bambu Studio login, what to print vs. machine, and fixing adhesion or wet filament.",
         duration: "30 min",
         discipline: "manufacturing",
+        interactiveWidget: "print-flashcards",
         steps: [
           {
             id: "3dp-setup",

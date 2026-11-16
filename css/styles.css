@@ -644,11 +644,65 @@ a:hover {
 }
 
 /* ==========================================================================
-   LESSON PAGE (Clean FRCDesign.org Article Layout)
+   LESSON PAGE (Clean FRCDesign.org Article Layout + Minimalist Right TOC)
    ========================================================================== */
-.lesson-container {
-  max-width: 860px;
+.lesson-layout-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 44px;
+  max-width: 1120px;
   margin: 0 auto;
+}
+
+.lesson-container {
+  flex: 1;
+  min-width: 0;
+  max-width: 820px;
+}
+
+.lesson-toc-aside {
+  width: 200px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 120px;
+  max-height: calc(100vh - 140px);
+  overflow-y: auto;
+  padding-left: 12px;
+  border-left: 1px solid var(--border-subtle);
+}
+.lesson-toc-heading {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.lesson-toc-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.lesson-toc-link {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  padding: 3px 0 3px 8px;
+  margin-left: -13px;
+  border-left: 2px solid transparent;
+  text-decoration: none !important;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.lesson-toc-link:hover {
+  color: var(--text-primary);
+}
+.lesson-toc-link.active {
+  color: var(--text-primary);
+  font-weight: 600;
+  border-left-color: var(--spartan-gold);
 }
 
 .lesson-top-bar {
@@ -1229,6 +1283,39 @@ a:hover {
   display: none;
 }
 
+.code-block-wrap {
+  position: relative;
+  margin: 10px 0 14px;
+}
+.code-block-wrap pre {
+  margin: 0;
+  padding-right: 68px;
+}
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #cbd5e1;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.code-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+@media (max-width: 1180px) {
+  .lesson-toc-aside {
+    display: none;
+  }
+}
+
 @media (max-width: 900px) {
   .workspace-shell {
     flex-direction: column;
@@ -1246,5 +1333,33 @@ a:hover {
   }
   .citrus-row, .frc-cards-grid, .pagination-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .top-header,
+  .course-sidebar,
+  .lesson-toc-aside,
+  .pagination-row,
+  .mode-toggle-group,
+  .step-check-btn,
+  .no-print {
+    display: none !important;
+  }
+  html, body, .main-canvas {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .workspace-shell, .lesson-layout-wrap, .lesson-container {
+    max-width: 100% !important;
+    width: 100% !important;
+    display: block !important;
+  }
+  .widget-panel, .ref-table {
+    box-shadow: none !important;
+    border-color: #999999 !important;
+    break-inside: avoid;
   }
 }

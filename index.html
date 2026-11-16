@@ -122,8 +122,11 @@
           <input type="text" id="studio-video-caption" placeholder="Video caption" />
         </div>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle);">
-        <button class="action-link-btn" onclick="window.App.exportVideoConfig()">Export JSON</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding-top:14px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:8px;">
+          <button class="action-link-btn" id="studio-copy-js-btn" onclick="window.App.copyStudioSnippet()">Copy JS Snippet</button>
+          <button class="action-link-btn" onclick="window.App.exportVideoConfig()">Export JSON</button>
+        </div>
         <div style="display:flex;gap:8px;">
           <button class="action-link-btn" onclick="window.App.closeModals()">Cancel</button>
           <button class="btn-primary" onclick="window.App.saveMentorVideo()">Save Video</button>

@@ -153,6 +153,8 @@
     return out;
   }
 
+  window._codeSnippets = [];
+
   function formatRichText(mdText) {
     if (!mdText) return "";
     mdText = String(mdText).replace(/\\n/g, "\n");
@@ -160,8 +162,16 @@
     const codeBlocks = [];
     let text = mdText.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
       const idx = codeBlocks.length;
-      const escaped = escapeHtml(code.trim());
-      codeBlocks.push(`<pre><code class="lang-${lang || "text"}">${escaped}</code></pre>`);
+      const rawTrimmed = code.trim();
+      const snippetIdx = window._codeSnippets.length;
+      window._codeSnippets.push(rawTrimmed);
+      const escaped = escapeHtml(rawTrimmed);
+      codeBlocks.push(`
+        <div class="code-block-wrap">
+          <button class="code-copy-btn no-print" type="button" onclick="window.App.copyCodeBlock(${snippetIdx}, this)">Copy</button>
+          <pre><code class="lang-${lang || "text"}">${escaped}</code></pre>
+        </div>
+      `);
       return `@@CODEBLOCK_${idx}@@`;
     });
 
@@ -598,43 +608,66 @@
     const nextLessonObj = currFlatIdx < allLessons.length - 1 ? allLessons[currFlatIdx + 1] : null;
 
     mainEl.innerHTML = `
-      <div class="lesson-container">
-        <div class="lesson-top-bar">
-          <div>
-            <div class="lesson-unit-label">${escapeHtml(stage.code)} — ${escapeHtml(stage.title)}</div>
-            <h1 class="lesson-main-title">${escapeHtml(lesson.title)}</h1>
+      <div class="lesson-layout-wrap">
+        <div class="lesson-container">
+          <div class="lesson-top-bar">
+            <div>
+              <div class="lesson-unit-label">${escapeHtml(stage.code)} — ${escapeHtml(stage.title)}</div>
+              <h1 class="lesson-main-title">${escapeHtml(lesson.title)}</h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${lesson.interactiveWidget === "scavenger-hunt" ? `
+                <button class="action-link-btn no-print" onclick="window.print()">Print Sheet</button>
+              ` : ""}
+              ${steps.length > 1 ? `
+                <div class="mode-toggle-group">
+                  <button class="mode-toggle-btn ${state.lessonMode === "scroll" ? "active" : ""}" onclick="window.App.setLessonMode('scroll')">
+                    All Steps (${steps.length})
+                  </button>
+                  <button class="mode-toggle-btn ${state.lessonMode === "focus" ? "active" : ""}" onclick="window.App.setLessonMode('focus')">
+                    Step-by-Step (${state.currentStepIndex + 1}/${steps.length})
+                  </button>
+                </div>
+              ` : ""}
+            </div>
           </div>
-          ${steps.length > 1 ? `
-            <div class="mode-toggle-group">
-              <button class="mode-toggle-btn ${state.lessonMode === "scroll" ? "active" : ""}" onclick="window.App.setLessonMode('scroll')">
-                All Steps (${steps.length})
-              </button>
-              <button class="mode-toggle-btn ${state.lessonMode === "focus" ? "active" : ""}" onclick="window.App.setLessonMode('focus')">
-                Step-by-Step (${state.currentStepIndex + 1}/${steps.length})
-              </button>
-            </div>
-          ` : ""}
+
+          ${stepsToRender.map((step) => renderSingleStepSection(step, steps.indexOf(step), steps.length, isFocusMode)).join("")}
+
+          ${lesson.interactiveWidget === "scavenger-hunt" ? renderScavengerHuntWidget() : ""}
+          ${lesson.interactiveWidget === "gearbox-calculator" ? renderGearboxCalculatorWidget() : ""}
+          ${lesson.interactiveWidget === "print-flashcards" ? renderPrintFlashcardsWidget() : ""}
+
+          <div class="pagination-row">
+            ${prevLessonObj ? `
+              <div class="pagination-card prev" onclick="window.App.openLesson('${prevLessonObj.lesson.id}')">
+                <span class="pagination-dir">← Previous</span>
+                <span class="pagination-title">${escapeHtml(prevLessonObj.lesson.title)}</span>
+              </div>
+            ` : `<div></div>`}
+            ${nextLessonObj ? `
+              <div class="pagination-card next" onclick="window.App.openLesson('${nextLessonObj.lesson.id}')">
+                <span class="pagination-dir">Next →</span>
+                <span class="pagination-title">${escapeHtml(nextLessonObj.lesson.title)}</span>
+              </div>
+            ` : `<div></div>`}
+          </div>
         </div>
 
-        ${stepsToRender.map((step) => renderSingleStepSection(step, steps.indexOf(step), steps.length, isFocusMode)).join("")}
-
-        ${lesson.interactiveWidget === "scavenger-hunt" ? renderScavengerHuntWidget() : ""}
-        ${lesson.interactiveWidget === "gearbox-calculator" ? renderGearboxCalculatorWidget() : ""}
-
-        <div class="pagination-row">
-          ${prevLessonObj ? `
-            <div class="pagination-card prev" onclick="window.App.openLesson('${prevLessonObj.lesson.id}')">
-              <span class="pagination-dir">← Previous</span>
-              <span class="pagination-title">${escapeHtml(prevLessonObj.lesson.title)}</span>
-            </div>
-          ` : `<div></div>`}
-          ${nextLessonObj ? `
-            <div class="pagination-card next" onclick="window.App.openLesson('${nextLessonObj.lesson.id}')">
-              <span class="pagination-dir">Next →</span>
-              <span class="pagination-title">${escapeHtml(nextLessonObj.lesson.title)}</span>
-            </div>
-          ` : `<div></div>`}
-        </div>
+        ${!isFocusMode && steps.length > 1 ? `
+          <aside class="lesson-toc-aside">
+            <div class="lesson-toc-heading">On This Page</div>
+            <ul class="lesson-toc-list">
+              ${steps.map((st, idx) => `
+                <li>
+                  <a href="#step-${st.id}" class="lesson-toc-link ${idx === 0 ? "active" : ""}" data-step-id="step-${st.id}" onclick="window.App.scrollToStep('${st.id}'); return false;">
+                    ${escapeHtml(st.title)}
+                  </a>
+                </li>
+              `).join("")}
+            </ul>
+          </aside>
+        ` : ""}
       </div>
     `;
   }
@@ -904,6 +937,83 @@
     `;
   }
 
+  const PRINT_FLASHCARDS = [
+    {
+      id: "pf-1",
+      title: "Contoured 3D Pulley / Funnel",
+      img: "assets/media/printing3d/image22.png",
+      shouldPrint: true,
+      reason: "YES — Complex 3D contours and custom pulley profiles are ideal for the Bambu P1S."
+    },
+    {
+      id: "pf-2",
+      title: "Simple Round Spacer",
+      img: "assets/media/printing3d/image15.png",
+      shouldPrint: false,
+      reason: "NO — Cut round aluminum or plastic stock on the Lathe in under 2 minutes."
+    },
+    {
+      id: "pf-3",
+      title: "Pocketed 3D Sensor Housing",
+      img: "assets/media/printing3d/image14.png",
+      shouldPrint: true,
+      reason: "YES — Multi-sided internal pockets and light-load mounts are great 3D prints."
+    },
+    {
+      id: "pf-4",
+      title: "Flat 2D Structural Plate",
+      img: "assets/media/printing3d/image10.png",
+      shouldPrint: false,
+      reason: "NO — Machine flat 2D plates from aluminum or polycarbonate on the CNC Router."
+    }
+  ];
+  const printCardAnswers = {};
+
+  function renderPrintFlashcardsWidget() {
+    return `
+      <div class="widget-panel">
+        <div style="margin-bottom:12px;">
+          <h3 style="font-size:1.05rem;font-weight:700;">Quick Check: Print or Machine?</h3>
+          <p style="font-size:0.84rem;color:var(--text-secondary);">
+            Select whether each part should be 3D printed on the Bambu P1S or machined on shop tools.
+          </p>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+          ${PRINT_FLASHCARDS.map((card) => {
+            const ans = printCardAnswers[card.id];
+            const answered = ans !== undefined;
+            const isCorrect = answered && ans === card.shouldPrint;
+            return `
+              <div style="border:1px solid var(--border-color);border-radius:8px;padding:12px;background:var(--bg-page);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+                <div>
+                  <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;">${escapeHtml(card.title)}</div>
+                  <div style="background:#ffffff;border-radius:6px;padding:6px;height:130px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">
+                    <img src="${escapeHtml(card.img)}" alt="${escapeHtml(card.title)}" style="max-width:100%;max-height:118px;object-fit:contain;" />
+                  </div>
+                </div>
+                <div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                    <button class="action-link-btn" style="${answered && ans === true ? "border-color:var(--spartan-gold);font-weight:700;" : ""}" onclick="window.App.answerPrintCard('${card.id}', true)">
+                      Print (3DP)
+                    </button>
+                    <button class="action-link-btn" style="${answered && ans === false ? "border-color:var(--spartan-gold);font-weight:700;" : ""}" onclick="window.App.answerPrintCard('${card.id}', false)">
+                      Machine It
+                    </button>
+                  </div>
+                  ${answered ? `
+                    <div style="margin-top:8px;font-size:0.78rem;padding:6px 8px;border-radius:4px;background:${isCorrect ? "var(--green-soft)" : "var(--warn-soft)"};color:var(--text-primary);">
+                      <strong>${isCorrect ? "Correct:" : "Note:"}</strong> ${escapeHtml(card.reason)}
+                    </div>
+                  ` : ""}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }
+
   function renderGearboxCalculatorWidget() {
     return `
       <div class="widget-panel" id="gearbox-calc-widget">
@@ -1007,6 +1117,7 @@
             <div class="lesson-unit-label">Reference Handbook</div>
             <h1 class="lesson-main-title">Fasteners, Calculator &amp; Keybinds</h1>
           </div>
+          <button class="action-link-btn no-print" onclick="window.print()">Print Sheet</button>
         </div>
 
         <section class="step-section" id="ref-fasteners">
@@ -1312,13 +1423,14 @@
       }
 
       if (q) {
-        (window.FASTENER_TABLE || []).forEach((row) => {
-          const hay = `${row.fastener} ${row.clearanceHole} ${row.tapDrill} ${row.wrenchOrHex}`.toLowerCase();
+        const fasteners = (window.REFERENCE_DATA && window.REFERENCE_DATA.fastenersAndHoles) || [];
+        fasteners.forEach((row) => {
+          const hay = `${row.item} ${row.spec} ${row.clearanceClose} ${row.tapDrill} ${row.tools}`.toLowerCase();
           if (hay.includes(q)) {
             results.push({
-              title: `Fastener & Hole Spec: ${row.fastener}`,
+              title: `Fastener & Hole Spec: ${row.item}`,
               crumb: "Reference Handbook",
-              snippet: `Clearance: ${row.clearanceHole} | Tap: ${row.tapDrill} | Tool: ${row.wrenchOrHex}`,
+              snippet: `Clearance: ${row.clearanceClose} | Tap: ${row.tapDrill} | Tool: ${row.tools}`,
               action: () => { this.closeModals(); this.openReference("fasteners"); }
             });
           }
@@ -1355,6 +1467,29 @@
           <div style="font-size:0.8rem;color:var(--text-secondary);">${escapeHtml(r.snippet)}</div>
         </div>
       `).join("") || `<div style="padding:12px;color:var(--text-muted);">No matching results.</div>`;
+    },
+
+    copyCodeBlock(idx, btnEl) {
+      const code = (window._codeSnippets || [])[idx] || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code);
+      }
+      if (btnEl) {
+        btnEl.textContent = "Copied";
+        setTimeout(() => { btnEl.textContent = "Copy"; }, 1400);
+      }
+    },
+
+    scrollToStep(stepId) {
+      const el = document.getElementById(`step-${stepId}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    },
+
+    answerPrintCard(cardId, choice) {
+      printCardAnswers[cardId] = choice;
+      renderLessonOrQuiz();
     },
 
     openMentorStudio(defaultStepId) {
@@ -1416,6 +1551,22 @@
       renderAll();
     },
 
+    copyStudioSnippet() {
+      const selectEl = document.getElementById("studio-step-select");
+      const urlEl = document.getElementById("studio-video-url");
+      const capEl = document.getElementById("studio-video-caption");
+      const btn = document.getElementById("studio-copy-js-btn");
+      if (!selectEl || !urlEl) return;
+      const snippet = `// Step ID: ${selectEl.value}\nvideoUrl: ${JSON.stringify(urlEl.value.trim())},\nvideoCaption: ${JSON.stringify(capEl.value.trim() || "Video Tutorial")},`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(snippet);
+      }
+      if (btn) {
+        btn.textContent = "Copied JS Snippet";
+        setTimeout(() => { btn.textContent = "Copy JS Snippet"; }, 1500);
+      }
+    },
+
     exportVideoConfig() {
       const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state.customVideos, null, 2));
       const a = document.createElement("a");
@@ -1426,6 +1577,28 @@
       a.remove();
     }
   };
+
+  window.addEventListener("scroll", () => {
+    const links = document.querySelectorAll(".lesson-toc-link");
+    if (!links.length) return;
+    let activeId = null;
+    links.forEach((link) => {
+      const id = link.getAttribute("data-step-id");
+      const sec = document.getElementById(id);
+      if (sec) {
+        const rect = sec.getBoundingClientRect();
+        if (rect.top <= 160) {
+          activeId = id;
+        }
+      }
+    });
+    if (!activeId && links[0]) {
+      activeId = links[0].getAttribute("data-step-id");
+    }
+    links.forEach((link) => {
+      link.classList.toggle("active", link.getAttribute("data-step-id") === activeId);
+    });
+  }, { passive: true });
 
   window.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
