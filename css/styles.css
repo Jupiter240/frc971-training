@@ -301,9 +301,9 @@ a:hover {
   min-height: calc(100vh - 96px);
 }
 
-/* Left Sidebar Column (FRCDesign.org style — sits in its own flex column, never overlaps text) */
+/* Left Sidebar Column — 3-line icon rail that expands on hover without overlapping text */
 .course-sidebar {
-  width: 280px;
+  width: 48px;
   flex-shrink: 0;
   background: var(--bg-surface);
   border-right: 1px solid var(--border-color);
@@ -311,74 +311,68 @@ a:hover {
   position: sticky;
   top: 96px;
   max-height: calc(100vh - 96px);
-  overflow-y: auto;
-  transition: width 0.18s ease;
+  overflow: hidden;
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Collapsed Sidebar Rail (expands cleanly on hover or click without overlapping text) */
-.course-sidebar.collapsed {
-  width: 42px;
-  overflow: hidden;
-}
-.course-sidebar.collapsed:hover {
+.course-sidebar:hover {
   width: 280px;
   overflow-y: auto;
 }
-.course-sidebar.collapsed .sidebar-inner-content {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s ease;
-}
-.course-sidebar.collapsed:hover .sidebar-inner-content {
-  opacity: 1;
-  pointer-events: auto;
-}
+
 .sidebar-collapsed-rail {
-  display: none;
-  padding: 14px 0;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  width: 48px;
   color: var(--text-secondary);
   cursor: pointer;
 }
-.course-sidebar.collapsed .sidebar-collapsed-rail {
-  display: block;
+.sidebar-collapsed-rail svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
 }
-.course-sidebar.collapsed:hover .sidebar-collapsed-rail {
+.course-sidebar:hover .sidebar-collapsed-rail {
   display: none;
+}
+
+.sidebar-inner-content {
+  width: 280px;
+  min-width: 280px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.14s ease;
+}
+.course-sidebar:hover .sidebar-inner-content {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .sidebar-top-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
   padding: 16px 18px 14px;
   border-bottom: 1px solid var(--border-subtle);
 }
+.sidebar-top-row svg {
+  width: 18px;
+  height: 18px;
+  stroke: var(--text-secondary);
+  stroke-width: 2;
+  stroke-linecap: round;
+  flex-shrink: 0;
+}
 .sidebar-section-heading {
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--text-secondary);
-}
-.sidebar-collapse-btn {
-  background: transparent;
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
-  width: 26px;
-  height: 26px;
-  border-radius: 5px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 0.85rem;
-}
-.sidebar-collapse-btn:hover {
-  background: var(--bg-subtle);
-  color: var(--text-primary);
 }
 
 .sidebar-tree {

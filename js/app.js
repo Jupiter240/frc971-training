@@ -379,7 +379,6 @@
     }).join("");
   }
 
-  // Render Left Sidebar Tree (FRCDesign.org style collapsible tree in dedicated left column)
   function renderSidebar() {
     const sidebar = document.getElementById("course-sidebar");
     if (!sidebar) return;
@@ -390,20 +389,24 @@
     }
 
     sidebar.style.display = "block";
-    sidebar.classList.toggle("collapsed", Boolean(state.sidebarCollapsed));
 
     const stages = getStages();
+    const hamburgerSvg = `
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="18" x2="20" y2="18" />
+      </svg>
+    `;
 
     sidebar.innerHTML = `
-      <div class="sidebar-collapsed-rail" onclick="window.App.toggleSidebarCollapse()" title="Expand Course Sidebar">
-        ›
+      <div class="sidebar-collapsed-rail" title="Hover to view course outline">
+        ${hamburgerSvg}
       </div>
       <div class="sidebar-inner-content">
         <div class="sidebar-top-row">
+          ${hamburgerSvg}
           <span class="sidebar-section-heading">Learning Course</span>
-          <button class="sidebar-collapse-btn" onclick="window.App.toggleSidebarCollapse()" title="Collapse sidebar">
-            ‹
-          </button>
         </div>
         <div class="sidebar-tree">
           ${stages.map((st) => {
