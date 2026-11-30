@@ -9,19 +9,22 @@
   <meta property="og:title" content="Spartan Robotics 971 — Technical Training" />
   <meta property="og:description" content="The learning guide and technical reference for FRC Team 971 and 9584—covering Onshape CAD, manufacturing, electrical, and robot software." />
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://jupiter240.github.io/frc971-training/" />
-  <link rel="canonical" href="https://jupiter240.github.io/frc971-training/" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='18' fill='%23202729'/><text x='50' y='65' font-family='sans-serif' font-size='44' font-weight='800' text-anchor='middle' fill='%23d4a82a'>971</text></svg>" />
+  <meta property="og:url" content="https://training.spartanrobotics.org/" />
+  <link rel="canonical" href="https://training.spartanrobotics.org/" />
+  <link rel="icon" type="image/png" href="assets/media/home/spartan-helmet-logo.png" />
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- TOP HEADER (FRCDesign.org Two-Bar Structure, 971 Charcoal & Muted Gold) -->
+  <!-- TOP HEADER (Single Clean Bar in 971 Charcoal Slate & Muted Gold) -->
   <header class="top-header">
     <div class="header-main">
-      <a href="#" class="brand-logo" onclick="window.App.selectTab('home'); return false;">
-        <span class="brand-crest">971</span>
-        <span>Spartan Robotics Training</span>
-      </a>
+      <div class="header-left-group">
+        <a href="#home" class="brand-logo" onclick="window.App.selectTab('home'); return false;">
+          <img src="assets/media/home/spartan-helmet-logo.png" alt="Spartan Robotics Helmet Logo" class="brand-helmet-logo" />
+          <span>Spartan Robotics Training</span>
+        </a>
+        <ul class="subnav-tabs" id="subnav-tabs"></ul>
+      </div>
 
       <div class="header-right">
         <button class="icon-btn" type="button" onclick="window.App.openMentorStudio('')" title="Attach or edit video links">
@@ -46,13 +49,6 @@
         </button>
       </div>
     </div>
-
-    <!-- Second Horizontal Section Nav Bar -->
-    <nav class="header-subnav">
-      <div class="subnav-inner">
-        <ul class="subnav-tabs" id="subnav-tabs"></ul>
-      </div>
-    </nav>
   </header>
 
   <!-- MAIN WORKSPACE -->

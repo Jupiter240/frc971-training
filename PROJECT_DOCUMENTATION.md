@@ -1,44 +1,13 @@
 # Spartan Robotics Team 971 — Training Application Documentation
 
-- **Live Public URL:** [https://jupiter240.github.io/frc971-training/](https://jupiter240.github.io/frc971-training/)
-- **GitHub Repository:** [https://github.com/Jupiter240/frc971-training](https://github.com/Jupiter240/frc971-training)
+- **Live Public URL:** [https://training.spartanrobotics.org/](https://training.spartanrobotics.org/)
+- **Deployment & local testing:** see [DEPLOYMENT.md](DEPLOYMENT.md)
+- **GitHub Repository:** [https://github.com/frc971/971-training-app](https://github.com/frc971/971-training-app)
 - **Local Workspace:** `/Users/ayan/Documents/Training App`
 
 ---
 
-## 1. How to Set Up a Custom Domain for `https://jupiter240.github.io/frc971-training/`
-
-You have two ways to attach a custom domain to this GitHub Pages site:
-
-### Option A: Use a Subdomain on Team 971's Existing Domain (Free — e.g. `training.frc971.org`)
-If a mentor or webmaster with access to `frc971.org`'s DNS provider (e.g., Cloudflare, Google Domains/Squarespace, Route53) adds one DNS record, you do not need to buy a new domain:
-1. **Add a `CNAME` DNS record** in `frc971.org`'s DNS settings:
-   - **Type:** `CNAME`
-   - **Name / Host:** `training`
-   - **Target / Value:** `jupiter240.github.io`
-   - **Proxy Status (if Cloudflare):** DNS Only (gray cloud) until GitHub issues the SSL certificate.
-2. **Add a `CNAME` file** to the root of this repository containing `training.frc971.org` and push to `main`.
-3. **Configure GitHub Pages**:
-   - Go to `https://github.com/Jupiter240/frc971-training/settings/pages`
-   - Under **Custom domain**, enter `training.frc971.org` and click **Save**.
-   - Once DNS check completes (2–15 minutes), check **Enforce HTTPS**.
-
-### Option B: Buy a Dedicated Custom Domain (e.g. `frc971training.org` or `971training.com`, ~$10/yr)
-1. **Register the domain** at a registrar such as Cloudflare Registrar, Porkbun, or Namecheap.
-2. **Add DNS records** at your registrar's DNS dashboard:
-   - **For the root/apex domain (`frc971training.org`):** Add four `A` records pointing `@` to GitHub Pages' IP addresses:
-     - `185.199.108.153`
-     - `185.199.109.153`
-     - `185.199.110.153`
-     - `185.199.111.153`
-   - **For `www` (`www.frc971training.org`):** Add a `CNAME` record with Host `www` pointing to `jupiter240.github.io`.
-3. **Add a `CNAME` file** in the root of this folder containing your custom domain (e.g. `frc971training.org`), commit, and `git push`.
-4. **Enable Custom Domain & HTTPS on GitHub**:
-   - Visit `https://github.com/Jupiter240/frc971-training/settings/pages`, enter your domain under **Custom domain**, click **Save**, and enable **Enforce HTTPS**.
-
----
-
-## 2. Chronological Record of All User Prompts
+## 1. Chronological Record of All User Prompts
 
 Below is the complete verbatim sequence of prompts provided during the design and build of the application:
 
@@ -75,7 +44,7 @@ Below is the complete verbatim sequence of prompts provided during the design an
 
 ---
 
-## 3. Complete Record of Interactive Design & Curriculum Q&A
+## 2. Complete Record of Interactive Design & Curriculum Q&A
 
 Every design and architecture question asked during discovery (`ask_question`) and the exact user response:
 
@@ -143,7 +112,7 @@ Every design and architecture question asked during discovery (`ask_question`) a
 
 ---
 
-## 4. Consolidated Design, UI, Content & Privacy Criteria
+## 3. Consolidated Design, UI, Content & Privacy Criteria
 
 | Category | Requirement / Specification |
 | :--- | :--- |
@@ -160,7 +129,7 @@ Every design and architecture question asked during discovery (`ask_question`) a
 
 ---
 
-## 5. Application File Structure
+## 4. Application File Structure
 
 - [index.html](index.html): Main application shell, SEO/OpenGraph metadata, two-bar 971 header, dedicated sidebar + main canvas layout, search modal (`⌘K`), video attachment studio modal, and image lightbox.
 - [css/styles.css](css/styles.css): Complete light/dark design system using the 971 Charcoal Slate (`#202729`) & Muted Spartan Gold (`#c59b27`) palette, responsive breakpoints, Citrus Circuits `TECHNICAL TRAINING` grid, and FRCDesign.org lesson typography.
@@ -175,4 +144,9 @@ Every design and architecture question asked during discovery (`ask_question`) a
   - `window.FASTENER_TABLE`: `#10-32` (`.201"` clearance / `.159"` tap), `#8-32`, `1/4"-20`, `1/2" Hex` bearing bore, and Kraken X60 lookup chart.
   - `window.SCAVENGER_HUNT_ITEMS`: Lab Tool Scavenger Hunt V1 & V2 checklists.
 - [js/app.js](js/app.js): SPA router, state manager, rich-text/LaTeX-style formatter, interactive Gear Ratio & Belt C2C (`+0.003"`) calculator, Scavenger Hunt widget, Practice Quiz engine, `⌘K` instant search, and Video Studio.
-- [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml): GitHub Actions workflow that deploys `main` to GitHub Pages on every push.
+- [Dockerfile](Dockerfile) and [nginx/default.conf](nginx/default.conf): nginx image and server config that Cloud Run serves.
+- [cloudbuild.yaml](cloudbuild.yaml): Cloud Build pipeline (build, push to Artifact Registry, deploy to Cloud Run). How deploys work: [DEPLOYMENT.md](DEPLOYMENT.md).
+- [.dockerignore](.dockerignore) and [.gcloudignore](.gcloudignore): keep ignored mentor docs and PII out of builds.
+- [scripts/quota_report.py](scripts/quota_report.py): read-only report of this month's usage against the Cloud Run free tier (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+- [scripts/check_deploy.py](scripts/check_deploy.py): read-only check that the live Cloud Run service matches `cloudbuild.yaml`.
+- [.github/CODEOWNERS](.github/CODEOWNERS): `@samassalt` must review changes to `cloudbuild.yaml`, `Dockerfile`, `nginx/` and the CODEOWNERS file itself.

@@ -52,11 +52,11 @@ window.CURRICULUM_STAGES_PART1 = [
           {
             id: "welcome-overview",
             title: "Onboarding Checklist",
-            body: "- Complete registration at https://www.frc971.org/join\n- Submit the team safety form\n- Join the 971 Slack workspace (`#2027-training`)",
+            body: "- Complete registration at https://www.spartanrobotics.org/join\n- Submit the team safety form\n- Join the 971 Slack workspace (`#2027-training`)",
             videoUrl: "https://www.youtube.com/watch?v=SebMftdHsic",
             videoCaption: "FRC 971 Robot Reveals",
             images: [
-              { src: "assets/media/intro/image5.png", caption: "Joining checklist at frc971.org/join" }
+              { src: "assets/media/intro/image5.png", caption: "Joining checklist at spartanrobotics.org/join" }
             ]
           },
           {

@@ -108,38 +108,51 @@ a:hover {
 .header-main {
   max-width: 1440px;
   margin: 0 auto;
-  height: 54px;
+  height: 60px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   padding: 0 24px;
+}
+
+.header-left-group {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  min-width: 0;
 }
 
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
   color: #f3f4f6 !important;
   font-weight: 700;
   font-size: 1.08rem;
   letter-spacing: -0.01em;
   text-decoration: none !important;
+  flex-shrink: 0;
+  outline: none;
 }
-.brand-crest {
-  background: rgba(212, 168, 42, 0.16);
-  color: #deb53e;
-  border: 1px solid rgba(212, 168, 42, 0.42);
-  padding: 2px 8px;
-  border-radius: 5px;
-  font-weight: 800;
-  font-size: 0.86rem;
-  letter-spacing: 0.03em;
+.brand-logo:focus-visible {
+  outline: 2px solid var(--spartan-gold);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.brand-helmet-logo {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 
 .header-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .icon-btn {
@@ -174,7 +187,7 @@ a:hover {
   color: rgba(255, 255, 255, 0.88);
   border-radius: var(--radius-sm);
   padding: 6px 12px;
-  min-width: 200px;
+  min-width: 185px;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -203,22 +216,11 @@ a:hover {
   opacity: 0.75;
 }
 
-/* Second Nav Bar */
-.header-subnav {
-  background: var(--bg-header-nav);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-.subnav-inner {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 0 24px;
-  display: flex;
-  align-items: center;
-}
+/* Inline Primary Top Nav Links (Home · Course · Reference) */
 .subnav-tabs {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   list-style: none;
 }
 .subnav-tab-item {
@@ -227,67 +229,20 @@ a:hover {
 .subnav-tab-btn {
   background: transparent;
   border: none;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 0.86rem;
-  font-weight: 500;
-  padding: 11px 14px;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.92rem;
+  font-weight: 600;
+  padding: 19px 14px 17px;
   cursor: pointer;
-  border-bottom: 2px solid transparent;
+  border-bottom: 2.5px solid transparent;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
-.subnav-tab-btn:hover,
-.subnav-tab-item:hover .subnav-tab-btn {
+.subnav-tab-btn:hover {
   color: #ffffff;
 }
 .subnav-tab-btn.active {
   color: #e5be4c;
-  font-weight: 600;
   border-bottom-color: var(--spartan-gold);
-}
-
-/* Clean Hover Dropdown on Top Tabs */
-.tab-hover-flyout {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  min-width: 260px;
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-  border: 1px solid var(--border-color);
-  border-radius: 0 0 var(--radius-md) var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  padding: 6px;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(4px);
-  transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s;
-  pointer-events: none;
-  z-index: 260;
-}
-.subnav-tab-item:hover .tab-hover-flyout {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-.flyout-item {
-  display: block;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  color: var(--text-primary);
-  text-decoration: none !important;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-.flyout-item:hover {
-  background: var(--bg-subtle);
-  color: var(--accent);
-}
-.flyout-item-sub {
-  display: block;
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  font-weight: 400;
 }
 
 /* ==========================================================================
@@ -298,19 +253,19 @@ a:hover {
   margin: 0 auto;
   display: flex;
   align-items: flex-start;
-  min-height: calc(100vh - 96px);
+  min-height: calc(100vh - 60px);
 }
 
-/* Left Sidebar Column — 3-line icon rail that expands on hover without overlapping text */
+/* Left Sidebar Column */
 .course-sidebar {
   width: 48px;
   flex-shrink: 0;
   background: var(--bg-surface);
   border-right: 1px solid var(--border-color);
-  min-height: calc(100vh - 96px);
+  min-height: calc(100vh - 60px);
   position: sticky;
-  top: 96px;
-  max-height: calc(100vh - 96px);
+  top: 60px;
+  max-height: calc(100vh - 60px);
   overflow: hidden;
   transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -329,14 +284,23 @@ a:hover {
   color: var(--text-secondary);
   cursor: pointer;
 }
+.sidebar-rail-label {
+  display: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
 .sidebar-collapsed-rail svg {
   width: 20px;
   height: 20px;
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+  flex-shrink: 0;
 }
-.course-sidebar:hover .sidebar-collapsed-rail {
+.course-sidebar:hover .sidebar-collapsed-rail,
+.course-sidebar.mobile-open .sidebar-collapsed-rail {
   display: none;
 }
 
@@ -347,9 +311,14 @@ a:hover {
   pointer-events: none;
   transition: opacity 0.14s ease;
 }
-.course-sidebar:hover .sidebar-inner-content {
+.course-sidebar:hover .sidebar-inner-content,
+.course-sidebar.mobile-open .sidebar-inner-content {
   opacity: 1;
   pointer-events: auto;
+}
+.course-sidebar.mobile-open {
+  width: 280px;
+  overflow-y: auto;
 }
 
 .sidebar-top-row {
@@ -358,6 +327,7 @@ a:hover {
   gap: 10px;
   padding: 16px 18px 14px;
   border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
 }
 .sidebar-top-row svg {
   width: 18px;
@@ -520,43 +490,48 @@ a:hover {
   color: var(--text-primary);
 }
 
-/* Citrus Circuits 1678 Style "TECHNICAL TRAINING" Section (in 971 Charcoal & Muted Gold) */
+/* Simplified "TECHNICAL TRAINING" Section (4 Core Tracks + Crisp High-Res Photos) */
 .citrus-section {
-  margin: 12px 0 52px;
+  margin: 8px 0 36px;
 }
 .citrus-heading {
-  font-size: 2.1rem;
+  font-size: 1.95rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--text-primary);
   padding-bottom: 10px;
   border-bottom: 1.5px solid var(--text-primary);
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 .citrus-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 36px;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 40px;
   align-items: center;
-  margin-bottom: 36px;
+  margin-bottom: 40px;
 }
-.citrus-btn-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+.citrus-row.reverse {
+  grid-template-columns: 1.15fr 1fr;
+}
+.citrus-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
 }
 .citrus-track-btn {
   background: var(--spartan-charcoal);
   color: #f3f4f6;
-  border: 1px solid rgba(197, 155, 39, 0.35);
-  border-left: 3.5px solid var(--spartan-gold);
-  padding: 16px 18px;
-  font-size: 0.94rem;
-  font-weight: 600;
-  text-align: center;
+  border: 1px solid rgba(197, 155, 39, 0.38);
+  border-left: 4px solid var(--spartan-gold);
+  padding: 22px 24px;
+  text-align: left;
   cursor: pointer;
-  border-radius: 5px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.14s ease;
 }
 .citrus-track-btn:hover {
@@ -564,17 +539,38 @@ a:hover {
   border-color: var(--spartan-gold-bright);
   transform: translateY(-2px);
 }
+.citrus-track-title {
+  display: block;
+  font-size: 1.14rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 3px;
+}
+.citrus-track-sub {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: rgba(243, 244, 246, 0.74);
+  line-height: 1.4;
+}
+.citrus-track-arrow {
+  font-size: 1.25rem;
+  color: var(--spartan-gold-bright);
+  flex-shrink: 0;
+}
 .citrus-photo-box {
-  border-radius: 6px;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid var(--border-color);
   background: var(--bg-surface);
-  height: 250px;
+  height: 290px;
+  box-shadow: var(--shadow-sm);
 }
 .citrus-photo-box img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center;
   display: block;
 }
 
@@ -620,11 +616,44 @@ a:hover {
   font-size: 0.88rem;
   flex-shrink: 0;
 }
+.frc-card.active-stage {
+  border-color: rgba(197, 155, 39, 0.65);
+}
+.frc-card-icon.done {
+  background: var(--green-soft);
+  color: var(--green-pill);
+  border-color: rgba(47, 111, 68, 0.35);
+}
+.frc-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
 .frc-card-title {
   font-size: 1.02rem;
   font-weight: 700;
   color: var(--text-primary);
-  margin-bottom: 3px;
+}
+.frc-card-progress {
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 1px 7px;
+  border-radius: 99px;
+}
+.frc-card-progress.has-progress {
+  color: var(--spartan-gold-deep);
+  background: var(--accent-soft);
+  border-color: rgba(197, 155, 39, 0.28);
+}
+.frc-card-progress.all-done {
+  color: var(--green-pill);
+  background: var(--green-soft);
+  border-color: rgba(47, 111, 68, 0.28);
 }
 .frc-card-desc {
   font-size: 0.85rem;
@@ -1311,10 +1340,24 @@ a:hover {
 }
 
 @media (max-width: 900px) {
+  .subnav-inner {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 14px;
+  }
+  .subnav-tab-btn {
+    white-space: nowrap;
+    padding: 10px 11px;
+  }
+  .tab-hover-flyout {
+    display: none !important;
+  }
   .workspace-shell {
     flex-direction: column;
   }
-  .course-sidebar {
+  .course-sidebar,
+  .course-sidebar:hover,
+  .course-sidebar.mobile-open {
     width: 100% !important;
     min-height: auto;
     max-height: none;
@@ -1322,11 +1365,868 @@ a:hover {
     border-right: none;
     border-bottom: 1px solid var(--border-color);
   }
+  .sidebar-collapsed-rail {
+    display: flex !important;
+    width: 100%;
+    height: 44px;
+    justify-content: flex-start;
+    padding: 0 18px;
+    gap: 10px;
+  }
+  .sidebar-rail-label {
+    display: inline;
+  }
+  .course-sidebar.mobile-open .sidebar-collapsed-rail {
+    display: none !important;
+  }
+  .sidebar-inner-content,
+  .course-sidebar:hover .sidebar-inner-content {
+    display: none;
+    width: 100%;
+    min-width: 0;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .course-sidebar.mobile-open .sidebar-inner-content {
+    display: block;
+  }
   .main-canvas {
+    width: 100%;
     padding: 24px 18px 48px;
   }
-  .citrus-row, .frc-cards-grid, .pagination-row {
+  .citrus-row,
+  .citrus-row.reverse,
+  .frc-cards-grid,
+  .pagination-row {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .header-main {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .header-left-group {
+    gap: 12px;
+  }
+  .brand-logo span:last-child {
+    display: none;
+  }
+  .subnav-tab-btn {
+    padding: 19px 9px 17px;
+    font-size: 0.85rem;
+  }
+  .search-trigger {
+    min-width: 0;
+    padding: 6px 10px;
+  }
+  .search-kbd {
+    display: none;
+  }
+  .frc-hero-title {
+    font-size: 2.15rem;
+  }
+}
+
+/* ==========================================================================
+   PROJECT / COURSE DASHBOARD HUB & BIG-TEXT STEP READER (971 Theme)
+   Modeled on clean full-height left project timeline + big stage buttons +
+   top progress reader + large floating bottom step bar.
+   ========================================================================== */
+
+html[data-view="course"] {
+  --reader-sidebar-w: 0px;
+}
+html[data-view="lesson"],
+html[data-view="quiz"],
+html[data-view="reference"] {
+  --reader-sidebar-w: 330px;
+}
+html[data-view="lesson"][data-sidebar-collapsed="true"],
+html[data-view="quiz"][data-sidebar-collapsed="true"],
+html[data-view="reference"][data-sidebar-collapsed="true"] {
+  --reader-sidebar-w: 54px;
+}
+
+html[data-view="course"] .workspace-shell,
+html[data-view="lesson"] .workspace-shell,
+html[data-view="quiz"] .workspace-shell,
+html[data-view="reference"] .workspace-shell {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+}
+
+html[data-view="course"] .main-canvas {
+  padding: 0;
+}
+
+html[data-view="lesson"] .workspace-shell,
+html[data-view="quiz"] .workspace-shell {
+  background: var(--bg-surface);
+}
+
+html[data-view="lesson"] .main-canvas,
+html[data-view="quiz"] .main-canvas {
+  padding: 0;
+  background: var(--bg-surface);
+}
+
+/* --------------------------------------------------------------------------
+   1. COURSE / PROJECT DASHBOARD HUB (#course/<stageId>)
+   -------------------------------------------------------------------------- */
+.course-hub-shell {
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  min-height: calc(100vh - 60px);
+  align-items: stretch;
+  width: 100%;
+}
+
+.hub-left-col {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-color);
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.hub-progress-card {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0 0 18px 18px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+  padding: 28px 28px 22px;
+  margin-bottom: 6px;
+}
+.hub-course-title {
+  font-size: 1.62rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 18px;
+}
+.hub-progress-label {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+}
+.hub-progress-track {
+  width: 100%;
+  height: 14px;
+  background: var(--bg-subtle);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.hub-progress-fill {
+  height: 100%;
+  background: var(--spartan-gold);
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+.hub-progress-fill.complete {
+  background: var(--green-pill);
+}
+.hub-progress-sub {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* Connected Vertical Project Stepper Timeline */
+.hub-timeline-card {
+  padding: 6px 0 36px;
+  display: flex;
+  flex-direction: column;
+}
+.hub-timeline-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-height: 68px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  padding: 18px 28px;
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.hub-timeline-item:hover {
+  background: var(--bg-subtle);
+}
+.hub-timeline-item.active {
+  background: var(--accent-soft);
+  box-shadow: inset 4px 0 0 var(--spartan-gold);
+}
+/* Continuous vertical connector through 28px circle centers (28px left pad + 14px radius - 1px = 41px) */
+.hub-timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 41px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-color);
+  z-index: 1;
+}
+.hub-timeline-item:first-child::before {
+  top: 50%;
+}
+.hub-timeline-item:last-child::before {
+  bottom: 50%;
+}
+.hub-timeline-item.done::before {
+  background: var(--green-pill);
+}
+
+.hub-node-circle {
+  position: relative;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.2px solid var(--border-color);
+  background: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.hub-node-circle svg {
+  width: 14px;
+  height: 14px;
+  stroke: #ffffff;
+  stroke-width: 3;
+  fill: none;
+}
+.hub-node-circle.in-progress {
+  border-color: var(--spartan-gold);
+}
+.hub-node-circle.in-progress::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--spartan-gold);
+}
+.hub-node-circle.done {
+  border-color: var(--green-pill);
+  background: var(--green-pill);
+}
+
+.hub-timeline-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hub-timeline-title {
+  font-size: 1.04rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+.hub-timeline-item.active .hub-timeline-title {
+  font-weight: 800;
+}
+.hub-timeline-sub {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* Right Project Details & Big Stage Buttons */
+.hub-right-workspace {
+  padding: 40px 52px 80px;
+  background: var(--bg-page);
+  min-width: 0;
+}
+.hub-stage-card {
+  max-width: 980px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 48px 56px;
+  box-shadow: var(--shadow-sm);
+}
+.hub-stage-eyebrow {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.hub-stage-heading {
+  font-size: 2.35rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.18;
+  margin-bottom: 12px;
+}
+.hub-stage-summary {
+  font-size: 1.08rem;
+  line-height: 1.62;
+  color: var(--text-secondary);
+  margin-bottom: 34px;
+  max-width: 780px;
+}
+
+.hub-parts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.hub-part-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: calc(100% + 24px);
+  margin: 0 -12px;
+  padding: 20px 22px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.hub-part-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--border-subtle);
+}
+.hub-part-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+}
+.hub-part-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.32;
+  margin-bottom: 4px;
+}
+.hub-part-meta {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+.hub-part-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.hub-part-score {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.hub-part-chevron {
+  font-size: 1.45rem;
+  line-height: 1;
+  color: var(--text-muted);
+  opacity: 0.55;
+  transition: transform 0.14s ease, opacity 0.14s ease, color 0.14s ease;
+}
+.hub-part-btn:hover .hub-part-chevron {
+  opacity: 1;
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+/* --------------------------------------------------------------------------
+   2. LEFT PROJECT SECTIONS SIDEBAR INSIDE READER (#course-sidebar)
+   Open at 330px on desktop by default so all sections & step options are
+   immediately visible; collapsible to 54px with one click.
+   -------------------------------------------------------------------------- */
+@media (min-width: 961px) {
+  .course-sidebar {
+    width: 330px;
+    overflow-y: auto;
+  }
+  .course-sidebar:hover {
+    width: 330px;
+  }
+  .course-sidebar .sidebar-collapsed-rail {
+    display: none;
+  }
+  .course-sidebar .sidebar-inner-content {
+    width: 330px;
+    min-width: 330px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* When user explicitly collapses the sidebar for side-by-side Onshape work */
+  html[data-sidebar-collapsed="true"] .course-sidebar {
+    width: 54px;
+    overflow: hidden;
+  }
+  html[data-sidebar-collapsed="true"] .course-sidebar .sidebar-collapsed-rail {
+    display: flex;
+    width: 54px;
+    height: 56px;
+  }
+  html[data-sidebar-collapsed="true"] .course-sidebar .sidebar-inner-content {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.reader-sidebar-header {
+  padding: 18px 20px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.reader-sidebar-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sidebar-all-projects-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: 99px;
+  padding: 7px 14px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease;
+}
+.sidebar-all-projects-btn:hover {
+  border-color: var(--spartan-gold);
+  background: var(--bg-subtle);
+}
+.sidebar-collapse-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.sidebar-collapse-icon-btn:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+.sidebar-collapse-icon-btn svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.reader-sidebar-proj-eyebrow {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.reader-sidebar-proj-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.28;
+}
+
+.reader-sections-list {
+  padding: 12px 12px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.reader-section-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-decoration: none !important;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.reader-section-item:hover {
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+}
+.reader-section-item.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3.5px 0 0 var(--spartan-gold);
+  color: var(--text-primary) !important;
+  font-weight: 700;
+}
+.reader-sec-node {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border-radius: 50%;
+  border: 2px solid var(--border-color);
+  background: var(--bg-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.reader-sec-node svg {
+  width: 11px;
+  height: 11px;
+  stroke: #ffffff;
+  stroke-width: 3;
+  fill: none;
+}
+.reader-sec-node.done {
+  background: var(--green-pill);
+  border-color: var(--green-pill);
+}
+.reader-sec-node.in-progress {
+  border-color: var(--spartan-gold);
+}
+.reader-sec-node.in-progress::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--spartan-gold);
+}
+
+.sidebar-active-steps {
+  list-style: none;
+  margin: 4px 0 8px 23px;
+  padding-left: 14px;
+  border-left: 2px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-step-skim-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-radius: 8px;
+  text-decoration: none !important;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.sidebar-step-skim-link:hover {
+  color: var(--text-primary);
+  background: var(--bg-subtle);
+}
+.sidebar-step-skim-link.current-step {
+  color: var(--text-primary);
+  background: var(--bg-page);
+  font-weight: 700;
+}
+
+.sidebar-other-projects {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+.sidebar-other-projects summary {
+  padding: 8px 14px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sidebar-other-projects summary:hover {
+  color: var(--text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. IMMERSIVE LARGE-TEXT READER & BIG FLOATING BOTTOM BAR (#lesson / #quiz)
+   -------------------------------------------------------------------------- */
+.reader-page-wrap {
+  width: 100%;
+  min-height: calc(100vh - 60px);
+  background: var(--bg-surface);
+}
+
+.reader-top-header {
+  position: sticky;
+  top: 60px;
+  z-index: 120;
+  background: var(--bg-surface);
+  padding: 14px 36px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.reader-progress-track {
+  width: 100%;
+  height: 7px;
+  background: var(--bg-subtle);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.reader-progress-fill {
+  height: 100%;
+  background: var(--green-pill);
+  border-radius: 99px;
+  transition: width 0.25s ease;
+}
+.reader-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.reader-controls-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.reader-circle-back-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-page);
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+.reader-circle-back-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--spartan-gold);
+  transform: translateX(-2px);
+}
+.reader-circle-back-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.reader-crumb-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.reader-crumb-stage {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+}
+.reader-crumb-section {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reader-article-col {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 36px 40px 148px;
+}
+.reader-step-heading {
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-bottom: 24px;
+}
+
+/* Large, crisp reader typography */
+.reader-article-col .step-body {
+  font-size: 1.14rem;
+  line-height: 1.76;
+  color: var(--text-primary);
+}
+.reader-article-col .step-body p {
+  margin-bottom: 16px;
+}
+.reader-article-col .step-body ul,
+.reader-article-col .step-body ol {
+  padding-left: 24px;
+  margin-bottom: 18px;
+}
+.reader-article-col .step-body li {
+  margin-bottom: 10px;
+}
+.reader-article-col .step-body h3 {
+  font-size: 1.42rem;
+  font-weight: 700;
+  margin: 28px 0 12px;
+}
+.reader-article-col .tool-chip {
+  padding: 7px 14px;
+  font-size: 0.92rem;
+}
+.reader-article-col .callout-box {
+  padding: 16px 20px;
+  margin: 20px 0;
+}
+.reader-article-col .callout-text {
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+.reader-article-col .step-figure-img-wrap img {
+  max-height: 420px;
+}
+
+/* Big Elevated Floating Bottom Step Bar (Centered under the reading column) */
+.floating-step-bar {
+  position: fixed;
+  bottom: 24px;
+  left: calc(50% + (var(--reader-sidebar-w, 0px) / 2));
+  transform: translateX(-50%);
+  width: min(680px, calc(100vw - var(--reader-sidebar-w, 0px) - 48px));
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.12);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  z-index: 160;
+}
+.floating-nav-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  transition: opacity 0.14s ease, background 0.14s ease;
+}
+.floating-nav-btn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+.floating-nav-btn.prev {
+  color: var(--text-secondary);
+}
+.floating-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.floating-step-counter {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* Larger Quiz Buttons in Reader Mode */
+.reader-article-col .ka-question-card {
+  padding: 34px 36px;
+  border-radius: 14px;
+}
+.reader-article-col .ka-q-prompt {
+  font-size: 1.28rem;
+  line-height: 1.45;
+  margin-bottom: 22px;
+}
+.reader-article-col .ka-option-btn {
+  padding: 16px 20px;
+  font-size: 1.04rem;
+  border-radius: 10px;
+}
+
+@media (max-width: 960px) {
+  html[data-view="lesson"],
+  html[data-view="quiz"],
+  html[data-view="reference"] {
+    --reader-sidebar-w: 0px;
+  }
+  .course-hub-shell {
+    grid-template-columns: 1fr;
+  }
+  .hub-left-col {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+  }
+  .hub-right-workspace {
+    padding: 24px 20px 64px;
+  }
+  .hub-stage-card {
+    padding: 28px 24px;
+  }
+  .reader-top-header {
+    position: static;
+    padding: 14px 20px 12px;
+  }
+  .reader-article-col {
+    padding: 24px 20px 132px;
+  }
+  .floating-step-bar {
+    left: 50%;
+    width: calc(100vw - 28px);
+  }
+}
+
+@media (max-width: 600px) {
+  .floating-step-bar {
+    bottom: 12px;
+    width: calc(100vw - 20px);
+    padding: 12px 16px;
+  }
+  .floating-nav-btn {
+    font-size: 0.96rem;
+    padding: 8px 10px;
+  }
+  .reader-step-heading,
+  .hub-stage-heading {
+    font-size: 1.65rem;
+  }
+  .hub-part-title {
+    font-size: 1.06rem;
   }
 }
 
@@ -1335,21 +2235,24 @@ a:hover {
   .course-sidebar,
   .lesson-toc-aside,
   .pagination-row,
+  .floating-step-bar,
+  .reader-top-header,
   .mode-toggle-group,
   .step-check-btn,
   .no-print {
     display: none !important;
   }
-  html, body, .main-canvas {
+  html, body, .main-canvas, .reader-page-wrap {
     background: #ffffff !important;
     color: #000000 !important;
     padding: 0 !important;
     margin: 0 !important;
   }
-  .workspace-shell, .lesson-layout-wrap, .lesson-container {
+  .workspace-shell, .lesson-layout-wrap, .lesson-container, .reader-article-col {
     max-width: 100% !important;
     width: 100% !important;
     display: block !important;
+    padding: 0 !important;
   }
   .widget-panel, .ref-table {
     box-shadow: none !important;

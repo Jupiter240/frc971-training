@@ -7,3 +7,6 @@ Training/
 .DS_Store
 .vscode/
 .idea/
+
+# AI Tools
+.claude

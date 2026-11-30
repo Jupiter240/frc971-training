@@ -1,6 +1,6 @@
 # Spartan Robotics Team 971 & 9584 — Technical Training
 
-**Live Site:** [https://jupiter240.github.io/frc971-training/](https://jupiter240.github.io/frc971-training/)
+**Live Site:** [https://training.spartanrobotics.org/](https://training.spartanrobotics.org/)
 
 Interactive technical training curriculum and engineering reference for **FRC Team 971 (Spartan Robotics)** and **FTC Team 9584**, covering:
 
@@ -15,17 +15,11 @@ Interactive technical training curriculum and engineering reference for **FRC Te
 
 ---
 
-## Pushing Changes Directly from the Local Workspace
+## Deployment and Local Testing
 
-Any changes committed and pushed to `main` automatically deploy to GitHub Pages via [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml):
+The site runs on Google Cloud Run and deploys automatically when a PR is merged into `main` (which is protected). See [DEPLOYMENT.md](DEPLOYMENT.md) for how deploys work, access, local testing, monitoring and costs.
 
-```bash
-git add -A
-git commit -m "Update training curriculum"
-git push
-```
-
-## Running Locally
+Quick local preview:
 
 ```bash
 python3 -m http.server 8971
