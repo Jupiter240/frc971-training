@@ -487,13 +487,18 @@
     document.documentElement.setAttribute("data-theme", state.theme);
     document.documentElement.setAttribute("data-view", state.currentView || "home");
     document.documentElement.setAttribute("data-sidebar-collapsed", state.sidebarCollapsed ? "true" : "false");
+    setTimeout(() => {
+      if (typeof window !== "undefined" && window.SpartanAssistant && typeof window.SpartanAssistant.refreshContext === "function") {
+        window.SpartanAssistant.refreshContext();
+      }
+    }, 0);
   }
 
   function renderSidebar() {
     const sidebar = document.getElementById("course-sidebar");
     if (!sidebar) return;
 
-    if (state.currentView === "home" || state.currentView === "course") {
+    if (state.currentView === "home" || state.currentView === "course" || state.currentView === "reference") {
       sidebar.style.display = "none";
       return;
     }
@@ -640,8 +645,8 @@
             <button class="hub-timeline-item" onclick="window.App.openReference('fasteners')">
               <span class="hub-node-circle"></span>
               <span class="hub-timeline-text">
-                <span class="hub-timeline-title">Reference Handbook &amp; Calculators</span>
-                <span class="hub-timeline-sub">Hole chart (.201"), Belt C2C &amp; Keybinds</span>
+                <span class="hub-timeline-title">Reference Handbook &amp; Trainer Slides</span>
+                <span class="hub-timeline-sub">Hole chart (.201"), Belt C2C, Keybinds &amp; Decks</span>
               </span>
             </button>
           </div>
@@ -1324,29 +1329,29 @@
   const PRINT_FLASHCARDS = [
     {
       id: "pf-1",
-      title: "Contoured 3D Pulley / Funnel",
-      img: "assets/media/printing3d/image22.png",
+      title: "Contoured 3D Camera Mount",
+      img: "assets/media/printing3d/image14.png",
       shouldPrint: true,
-      reason: "YES — Complex 3D contours and custom pulley profiles are ideal for the Bambu P1S."
+      reason: "YES — Complex 3D contours and light-load sensor/camera mounts are ideal for the Bambu P1S."
     },
     {
       id: "pf-2",
       title: "Simple Round Spacer",
-      img: "assets/media/printing3d/image15.png",
+      img: "assets/media/intro/image38.png",
       shouldPrint: false,
       reason: "NO — Cut round aluminum or plastic stock on the Lathe in under 2 minutes."
     },
     {
       id: "pf-3",
-      title: "Pocketed 3D Sensor Housing",
-      img: "assets/media/printing3d/image14.png",
+      title: "Custom Pulleys & Molded Rollers",
+      img: "assets/media/printing3d/image22.png",
       shouldPrint: true,
-      reason: "YES — Multi-sided internal pockets and light-load mounts are great 3D prints."
+      reason: "YES — Custom 3D pulley profiles and light-load rollers are great Bambu P1S prints."
     },
     {
       id: "pf-4",
       title: "Flat 2D Structural Plate",
-      img: "assets/media/printing3d/image10.png",
+      img: "assets/media/intro/image40.png",
       shouldPrint: false,
       reason: "NO — Machine flat 2D plates from aluminum or polycarbonate on the CNC Router."
     }
@@ -1371,8 +1376,8 @@
               <div style="border:1px solid var(--border-color);border-radius:8px;padding:12px;background:var(--bg-page);display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
                 <div>
                   <div style="font-weight:700;font-size:0.88rem;margin-bottom:8px;">${escapeHtml(card.title)}</div>
-                  <div style="background:#ffffff;border-radius:6px;padding:6px;height:130px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">
-                    <img src="${escapeHtml(card.img)}" alt="${escapeHtml(card.title)}" style="max-width:100%;max-height:118px;object-fit:contain;" />
+                  <div style="background:#ffffff;border-radius:6px;padding:6px;height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;overflow:hidden;">
+                    <img src="${escapeHtml(card.img)}" alt="${escapeHtml(card.title)}" style="max-width:100%;max-height:126px;object-fit:contain;display:block;" />
                   </div>
                 </div>
                 <div>
@@ -1492,68 +1497,136 @@
     if (!mainEl) return;
 
     const fasteners = (window.REFERENCE_DATA && window.REFERENCE_DATA.fastenersAndHoles) || [];
+    const slideGroups = (window.REFERENCE_DATA && window.REFERENCE_DATA.trainerSlideshows) || [];
+    const trainerDocs = (window.REFERENCE_DATA && window.REFERENCE_DATA.trainerDocs) || [];
     const toolsMap = window.TOOL_ICONS || {};
+    const activeSec = sectionFocus || "fasteners";
 
     mainEl.innerHTML = `
-      <div class="lesson-container">
-        <div class="lesson-top-bar">
-          <div>
-            <div class="lesson-unit-label">Reference Handbook</div>
-            <h1 class="lesson-main-title">Fasteners, Calculator &amp; Keybinds</h1>
+      <div class="reference-page-wrap">
+        <div class="lesson-container reference-wide-container">
+          <div class="lesson-top-bar">
+            <div>
+              <div class="lesson-unit-label">Reference Handbook</div>
+              <h1 class="lesson-main-title">Fasteners, Calculator, Keybinds &amp; Trainer Decks</h1>
+            </div>
+            <button class="action-link-btn no-print" onclick="window.print()">Print Sheet</button>
           </div>
-          <button class="action-link-btn no-print" onclick="window.print()">Print Sheet</button>
-        </div>
 
-        <section class="step-section" id="ref-fasteners">
-          <h2 class="step-section-title" style="margin-bottom:12px;">971 Fasteners &amp; Hole Sizes (.201" Clearance / .159" Tap)</h2>
-          <div style="overflow-x:auto;">
-            <table class="ref-table">
-              <thead>
-                <tr>
-                  <th>Fastener / Feature</th>
-                  <th>Spec</th>
-                  <th>971 Clearance Hole</th>
-                  <th>Tap Drill</th>
-                  <th>Tools</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${fasteners.map((f) => `
+          <nav class="ref-jump-bar no-print" aria-label="Reference sections">
+            <button class="ref-jump-pill ${activeSec === "fasteners" ? "active" : ""}" onclick="window.App.openReference('fasteners')">
+              Fasteners &amp; Hole Chart
+            </button>
+            <button class="ref-jump-pill ${activeSec === "calculator" ? "active" : ""}" onclick="window.App.openReference('calculator')">
+              Ratio &amp; Belt Calculator
+            </button>
+            <button class="ref-jump-pill ${activeSec === "keybinds" ? "active" : ""}" onclick="window.App.openReference('keybinds')">
+              Onshape Keybinds
+            </button>
+            <button class="ref-jump-pill ${activeSec === "slideshows" ? "active" : ""}" onclick="window.App.openReference('slideshows')">
+              Trainer Slideshows &amp; Decks
+            </button>
+          </nav>
+
+          <section class="step-section" id="ref-fasteners">
+            <h2 class="step-section-title" style="margin-bottom:12px;">971 Fasteners &amp; Hole Sizes (.201" Clearance / .159" Tap)</h2>
+            <div style="overflow-x:auto;">
+              <table class="ref-table">
+                <thead>
                   <tr>
-                    <td><strong>${escapeHtml(f.item)}</strong></td>
-                    <td>${escapeHtml(f.spec)}</td>
-                    <td><strong>${escapeHtml(f.clearanceClose)}</strong></td>
-                    <td><code>${escapeHtml(f.tapDrill)}</code></td>
-                    <td>${escapeHtml(f.tools)}</td>
+                    <th>Fastener / Feature</th>
+                    <th>Spec</th>
+                    <th>971 Clearance Hole</th>
+                    <th>Tap Drill</th>
+                    <th>Tools</th>
                   </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                </thead>
+                <tbody>
+                  ${fasteners.map((f) => `
+                    <tr>
+                      <td><strong>${escapeHtml(f.item)}</strong></td>
+                      <td>${escapeHtml(f.spec)}</td>
+                      <td><strong>${escapeHtml(f.clearanceClose)}</strong></td>
+                      <td><code>${escapeHtml(f.tapDrill)}</code></td>
+                      <td>${escapeHtml(f.tools)}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </section>
 
-        <section class="step-section" id="ref-calculator">
-          ${renderGearboxCalculatorWidget()}
-        </section>
+          <section class="step-section" id="ref-calculator">
+            ${renderGearboxCalculatorWidget()}
+          </section>
 
-        <section class="step-section" id="ref-keybinds">
-          <h2 class="step-section-title" style="margin-bottom:10px;">Onshape Tool Keybinds</h2>
-          <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px;">
-            Shortcuts: <code>Y</code> = Hide part, <code>Shift + Y</code> = Unhide, <code>Shift + T</code> = Transparent, <code>Alt + C</code> = Search tools.
-          </p>
-          <div class="tools-chips-row">
-            ${Object.keys(toolsMap).map((k) => {
-              const t = toolsMap[k];
-              return `
-                <div class="tool-chip">
-                  <img src="${escapeHtml(t.icon)}" alt="${escapeHtml(t.name)}" />
-                  <span class="tool-chip-name">${escapeHtml(t.name)}</span>
-                  <span class="tool-chip-key">${escapeHtml(t.keybind)}</span>
+          <section class="step-section" id="ref-keybinds">
+            <h2 class="step-section-title" style="margin-bottom:10px;">Onshape Tool Keybinds</h2>
+            <p style="font-size:0.88rem;color:var(--text-secondary);margin-bottom:12px;">
+              Shortcuts: <code>Y</code> = Hide part, <code>Shift + Y</code> = Unhide, <code>Shift + T</code> = Transparent, <code>Alt + C</code> = Search tools.
+            </p>
+            <div class="tools-chips-row">
+              ${Object.keys(toolsMap).map((k) => {
+                const t = toolsMap[k];
+                return `
+                  <div class="tool-chip">
+                    <img src="${escapeHtml(t.icon)}" alt="${escapeHtml(t.name)}" />
+                    <span class="tool-chip-name">${escapeHtml(t.name)}</span>
+                    <span class="tool-chip-key">${escapeHtml(t.keybind)}</span>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </section>
+
+          <section class="step-section" id="ref-slideshows">
+            <div class="trainer-slides-header">
+              <div>
+                <div class="trainer-eyebrow">Instructor &amp; Lead Reference</div>
+                <h2 class="step-section-title" style="margin-bottom:6px;">Trainer Slideshows &amp; Reference Decks</h2>
+                <p style="font-size:0.92rem;color:var(--text-secondary);max-width:740px;">
+                  Presentation slideshows and curriculum documents used by trainers, subteam leads, and mentors during in-person sessions. Most decks require a team Google Drive login.
+                </p>
+              </div>
+            </div>
+
+            ${slideGroups.map((group) => `
+              <div class="trainer-slides-group">
+                <h3 class="trainer-group-heading">${escapeHtml(group.category)}</h3>
+                <div class="trainer-slides-grid">
+                  ${group.items.map((deck) => `
+                    <a href="${escapeHtml(deck.url)}" target="_blank" rel="noopener noreferrer" class="trainer-slide-card">
+                      <div class="trainer-slide-top">
+                        <span class="trainer-slide-tag">${escapeHtml(deck.tag)}</span>
+                        <span class="trainer-slide-ext">Open Slides ↗</span>
+                      </div>
+                      <div class="trainer-slide-title">${escapeHtml(deck.title)}</div>
+                      <div class="trainer-slide-desc">${escapeHtml(deck.desc)}</div>
+                    </a>
+                  `).join("")}
                 </div>
-              `;
-            }).join("")}
-          </div>
-        </section>
+              </div>
+            `).join("")}
+
+            ${trainerDocs.length ? `
+              <div class="trainer-slides-group">
+                <h3 class="trainer-group-heading">Supporting Trainer &amp; Standards Documents</h3>
+                <div class="trainer-slides-grid">
+                  ${trainerDocs.map((doc) => `
+                    <a href="${escapeHtml(doc.url)}" target="_blank" rel="noopener noreferrer" class="trainer-slide-card doc-card">
+                      <div class="trainer-slide-top">
+                        <span class="trainer-slide-tag">${escapeHtml(doc.tag)}</span>
+                        <span class="trainer-slide-ext">Open Doc ↗</span>
+                      </div>
+                      <div class="trainer-slide-title">${escapeHtml(doc.title)}</div>
+                      <div class="trainer-slide-desc">${escapeHtml(doc.desc)}</div>
+                    </a>
+                  `).join("")}
+                </div>
+              </div>
+            ` : ""}
+          </section>
+        </div>
       </div>
     `;
 
@@ -1582,6 +1655,70 @@
   }
 
   window.App = {
+    getCurrentContext() {
+      const stages = getStages();
+      if (state.currentView === "reference") {
+        return {
+          view: "reference",
+          stageId: "",
+          stageTitle: "Reference Handbook",
+          lessonId: "",
+          lessonTitle: "Fasteners, Calculator, Keybinds & Trainer Decks",
+          stepIndex: 0,
+          stepTitle: "",
+          stepBody: "",
+          label: "Viewing: Reference Handbook"
+        };
+      }
+      if (state.currentView === "course") {
+        const st = stages.find((s) => s.id === state.currentStageId) || stages[0];
+        return {
+          view: "course",
+          stageId: st ? st.id : "",
+          stageTitle: st ? `${st.code}: ${st.title}` : "",
+          lessonId: "",
+          lessonTitle: "",
+          stepIndex: 0,
+          stepTitle: "",
+          stepBody: st ? st.summary : "",
+          label: st ? `Viewing: ${st.code} • ${st.title}` : "Course Overview"
+        };
+      }
+      if (state.currentView === "lesson" || state.currentView === "quiz") {
+        const found = findLesson(state.currentLessonId);
+        if (found) {
+          const steps = found.lesson.steps || [];
+          const idx = Math.min(Math.max(0, state.currentStepIndex || 0), Math.max(0, steps.length - 1));
+          const activeStep = steps[idx] || null;
+          const stepSuffix = steps.length > 1 && state.lessonMode === "focus"
+            ? ` • Step ${idx + 1}/${steps.length}`
+            : "";
+          return {
+            view: state.currentView,
+            stageId: found.stage.id,
+            stageTitle: `${found.stage.code}: ${found.stage.title}`,
+            lessonId: found.lesson.id,
+            lessonTitle: found.lesson.title,
+            stepIndex: idx,
+            stepTitle: activeStep ? activeStep.title : found.lesson.title,
+            stepBody: activeStep ? activeStep.body || "" : found.lesson.subtitle || "",
+            label: `${found.stage.code} • ${found.lesson.title}${stepSuffix}`
+          };
+        }
+      }
+      return {
+        view: "home",
+        stageId: "",
+        stageTitle: "Home",
+        lessonId: "",
+        lessonTitle: "",
+        stepIndex: 0,
+        stepTitle: "",
+        stepBody: "",
+        label: "Viewing: Home Overview"
+      };
+    },
+
     selectTab(tabId) {
       state.activeTab = tabId;
       state.currentView = "home";
@@ -1962,6 +2099,32 @@
             });
           }
         });
+
+        const slideGroups = (window.REFERENCE_DATA && window.REFERENCE_DATA.trainerSlideshows) || [];
+        slideGroups.forEach((group) => {
+          (group.items || []).forEach((deck) => {
+            if (`${deck.title} ${deck.desc} ${deck.tag} ${group.category} slideshow slides presentation`.toLowerCase().includes(q)) {
+              results.push({
+                title: `Slideshow: ${deck.title}`,
+                crumb: `Trainer Decks • ${deck.tag}`,
+                snippet: deck.desc,
+                action: () => { this.closeModals(); this.openReference("slideshows"); }
+              });
+            }
+          });
+        });
+
+        const trainerDocs = (window.REFERENCE_DATA && window.REFERENCE_DATA.trainerDocs) || [];
+        trainerDocs.forEach((doc) => {
+          if (`${doc.title} ${doc.desc} ${doc.tag} trainer doc`.toLowerCase().includes(q)) {
+            results.push({
+              title: `Trainer Doc: ${doc.title}`,
+              crumb: `Reference Handbook • ${doc.tag}`,
+              snippet: doc.desc,
+              action: () => { this.closeModals(); this.openReference("slideshows"); }
+            });
+          }
+        });
       }
 
       window._searchCallbacks = results.map((r) => r.action);
@@ -2208,6 +2371,7 @@
       if (typeof document !== "undefined") {
         document.title = "Reference Handbook — Spartan Robotics 971 Training";
       }
+      syncRootAttributes();
       renderNavigation();
       renderSidebar();
       renderReferenceView(focus || "fasteners");

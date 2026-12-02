@@ -525,5 +525,145 @@ window.REFERENCE_DATA = {
     { id: "v2-6", name: "6. Plastic Parts Bag (for kitting subsystem hardware)", hint: "Used to keep spacers, bearings, and machined parts organized by subsystem." },
     { id: "v2-7", name: "7. 3/8\" Wrench", hint: "Our most-used wrench for #10-32 lock nuts." },
     { id: "v2-8", name: "8. Compression Wheel", hint: "Check the intake/shooter wheel bins." }
+  ],
+
+  trainerSlideshows: [
+    {
+      category: "Onboarding & Lab Safety Decks",
+      items: [
+        {
+          title: "Intro to Training Orientation Presentation",
+          tag: "Stage 1",
+          desc: "Kickoff orientation deck covering 971/9584 structure, subteams, lab expectations, and training roadmap.",
+          url: "https://docs.google.com/presentation/d/1Hro1ZHH2wfaeSgAmJ3RABQ2PGeiqtVAQGLvDU2saeX4/edit"
+        },
+        {
+          title: "Lab Safety & Active Robot Protocols",
+          tag: "Stage 1",
+          desc: "Core lab safety rules, ANSI safety glasses, shop attire, and active robot 'ENABLING!' callouts.",
+          url: "https://docs.google.com/presentation/d/1gm0HtFE-0mFV-qTdouyiqjIK2bUQXS249CcWH4JHxNU/edit"
+        },
+        {
+          title: "Manufacturing & Shop Machine Safety",
+          tag: "Stage 3",
+          desc: "Stationary power tool clearances, machine sign-off rules, clamping workpieces, and shop cleanup.",
+          url: "https://docs.google.com/presentation/d/1HWtD4ayLNnjnMgwMiBiDbnExKLq2oPee7ryOCLs5_-w/edit"
+        },
+        {
+          title: "Onboarding Day & Tool Scavenger Hunt Slides",
+          tag: "Stage 1",
+          desc: "Instructor deck for running first-day lab groups and the 8-item shop tool scavenger hunt.",
+          url: "https://docs.google.com/presentation/d/1cgklpa74zCaqOXkZr3f2m0SGpL9OTARrw-80RFSQVEc/edit"
+        }
+      ]
+    },
+    {
+      category: "Mechanical, CAD & Hardware Decks",
+      items: [
+        {
+          title: "Fasteners, Hole Sizes (.201\") & Hardware Review",
+          tag: "Stage 2 & 5",
+          desc: "Standard #10-32 clearance (.201\") and tap (.159\") drills, Socket vs. Button heads, Nyloc nuts, and COTS hardware.",
+          url: "https://docs.google.com/presentation/d/1a018Kiwvr_uGi_Nyx7XeGioBiSlnIvR7ExitcEPts6A/edit"
+        },
+        {
+          title: "Hex & ThunderHex Shafts / Gearbox Slides",
+          tag: "Stage 5",
+          desc: "1/2\" Hex vs. ThunderHex shaft retention, 1.125\" OD flanged bearings, and gearbox transmission concepts.",
+          url: "https://docs.google.com/presentation/d/1RAlV5up13TnySmVgUkO7hQSnMaWIhW3C90jI7dqTiTY/edit"
+        }
+      ]
+    },
+    {
+      category: "Electrical Training Decks (Weeks 1–5)",
+      items: [
+        {
+          title: "Electrical Week 1: Intro to Electricity & Terms",
+          tag: "Stage 4",
+          desc: "Voltage, current, resistance, wire gauges (AWG), and 12V power distribution vs. signal paths.",
+          url: "https://docs.google.com/presentation/d/1fLKEhRl8ERV45wJqCKVEEBWcoGpeUMwo1McSFkNl8VM/edit"
+        },
+        {
+          title: "Electrical Week 2: Wire Crimping Stations",
+          tag: "Stage 4",
+          desc: "Large-group briefing and station guide for Ferrule, Molex SL, Ring Terminal, and Anderson Powerpole crimps.",
+          url: "https://docs.google.com/presentation/d/1JAIUQn6xtvCyJhFDKqVtuSO_dMYg9i5sUztvGBGh-K0/edit"
+        },
+        {
+          title: "Electrical Week 3A: Robot Electrical Components",
+          tag: "Stage 4",
+          desc: "Main 120A breaker, PDH/PDP, RoboRIO, CANivore, radio, VRM, and Robot Signal Light (RSL) walkthrough.",
+          url: "https://docs.google.com/presentation/d/1JXdONC3kX3-VO4iEsjgegt7wcFx4qxAJQLKETbg298s/edit"
+        },
+        {
+          title: "Electrical Week 3B: CAN Bus Architecture",
+          tag: "Stage 4",
+          desc: "CAN High/Low wiring, daisy-chain topology, 120-ohm termination resistors (60 ohms total), and device IDs.",
+          url: "https://docs.google.com/presentation/d/1WsZ3nt0FCCHA5uEdx1yW1UTXqLyHXD6oIELfiUrdEzs/edit"
+        },
+        {
+          title: "Electrical Week 5: Multimeter Basics & Debugging",
+          tag: "Stage 4",
+          desc: "Using continuity, DC voltage, and resistance modes to isolate shorts, open wires, and CAN faults.",
+          url: "https://docs.google.com/presentation/d/1g-zkZ9B6Vk6hBhMnlqIicippdWTJGAew8ZCQEdwwsus/edit"
+        }
+      ]
+    },
+    {
+      category: "Trainer & Program Planning Decks",
+      items: [
+        {
+          title: "Training Mentor Expectations & Teaching Guide",
+          tag: "Trainers",
+          desc: "How to mentor hands-on sessions: skill preparation, student pacing, check-offs, and lab engagement.",
+          url: "https://docs.google.com/presentation/d/1kGC2ZqFLcbw6_AgxzQ15-mzw-lIffjYXZLaNC5yn5eE/edit"
+        },
+        {
+          title: "971 Training Lead Curriculum Plan",
+          tag: "Trainers",
+          desc: "Offseason training schedule, project sequence, and subteam lead responsibilities.",
+          url: "https://docs.google.com/presentation/d/1cJ59Y3e-JJMlwqJyI50JgiBx9iSlGyjM8tvyrp0BFCA/edit"
+        },
+        {
+          title: "Training Program Structure & Proposal Deck",
+          tag: "Trainers",
+          desc: "Overview of 101/201/301 training progression, mini-challenges, and offseason readiness.",
+          url: "https://docs.google.com/presentation/d/1PzJbrec_qBFu6MhTfty6QugkLDv7xiyvcKO4OzAYytc/edit"
+        },
+        {
+          title: "Middle School Outreach Presentation",
+          tag: "Outreach",
+          desc: "Introductory presentation on FIRST Robotics and Spartan Robotics for prospective students and outreach demos.",
+          url: "https://docs.google.com/presentation/d/1ger5SHnK8UHe08TOo9NMYur2HJGQcdQjhb72jQGKRcM/edit"
+        }
+      ]
+    }
+  ],
+
+  trainerDocs: [
+    {
+      title: "971 Design Constitution",
+      tag: "Reference Doc",
+      desc: "Foundational Spartan Robotics mechanical design standards, Part Studio rules, and assembly practices.",
+      url: "https://docs.google.com/document/d/1GqJcN4TNc5E86K5k8LozfG8a9miWbDxnGQ6GqaklPCQ/edit"
+    },
+    {
+      title: "101 Training Playbook",
+      tag: "Trainer Doc",
+      desc: "Session-by-session instructor notes and station checklists for running introductory training.",
+      url: "https://docs.google.com/document/d/14I7OcKDI1M0k_4V2wCZXXMn-U4hWcxi7mUGVn8I95d0/edit"
+    },
+    {
+      title: "Lab Safety Guidelines Document",
+      tag: "Safety Doc",
+      desc: "Written shop safety policies and machine operating rules referenced by the annual safety test.",
+      url: "https://docs.google.com/document/d/1gEt8mtPTZIhMNp72lSzKbdujfrSYl-U6nnEQNcHvKgA/edit"
+    },
+    {
+      title: "Historical Slideshows & Training Index",
+      tag: "Archive Doc",
+      desc: "Archive index of past Spartan Robotics training decks and reference material.",
+      url: "https://docs.google.com/document/d/1siYRWwLDT6ACWzbtVe0k5q8fpFBcaxhQ_J1PbQgaTYY/edit"
+    }
   ]
 };

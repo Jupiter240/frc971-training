@@ -1,0 +1,6 @@
+name = "spartan-971-training-assistant"
+main = "index.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+GEMINI_MODEL = "gemini-3.5-flash-lite"

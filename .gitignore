@@ -8,5 +8,11 @@ Training/
 .vscode/
 .idea/
 
-# AI Tools
+# AI Tools & Local Secrets (NEVER commit API keys)
 .claude
+.env
+.env.*
+.env.local
+.dev.vars
+__pycache__/
+*.mov

@@ -64,10 +64,10 @@ window.CURRICULUM_STAGES_PART1 = [
             title: "Subsystems Overview",
             body: "- **CAD & Design**: 2D/3D robot modeling in Onshape.\n- **Manufacturing**: Mill, CNC Router, Lathe, and 3D printing.\n- **Electrical**: Power distribution (PDP/PDH), RoboRIO, crimping, soldering, and CAN wiring.\n- **Software**: Java robot code, WPILib simulation, AdvantageScope, PID control, and autos.\n- **Entrepreneurship**: Team funding, outreach, and operations.",
             images: [
-              { src: "assets/media/intro/image42.png", caption: "CAD in Onshape" },
-              { src: "assets/media/intro/image31.png", caption: "Mill, CNC Router, and Lathe" },
-              { src: "assets/media/intro/image17.png", caption: "Electrical: PDP & RoboRIO" },
-              { src: "assets/media/intro/image13.png", caption: "Software: Drive practice & simulation" }
+              { src: "assets/media/intro/image42.png", caption: "CAD: Full robot assembly modeled in Onshape" },
+              { src: "assets/media/intro/image31.png", caption: "Manufacturing: Mill, CNC Router, and Lathe in the shop" },
+              { src: "assets/media/intro/image22.png", caption: "Electrical & Bringup: Robot wiring and subsystem testing" },
+              { src: "assets/media/intro/image13.png", caption: "Software: 3D robot simulation in AdvantageScope" }
             ]
           },
           {
@@ -97,7 +97,7 @@ window.CURRICULUM_STAGES_PART1 = [
             title: "Lab Safety Rules",
             body: "- **Safety Glasses**: Wear ANSI safety glasses at all times in active lab areas.\n- **Shout \"ENABLING!\"**: Always call out \"ENABLING!\" and wait for confirmation before enabling a robot.\n- **Shop Attire**: Closed-toe shoes required. Tie back long hair and remove loose jewelry/drawstrings before using spinning tools.\n- **Machine Clearance**: Only operate machines you have been trained and cleared to use.\n- **Cleanup**: Return all tools and sort hardware at the end of every meeting.",
             images: [
-              { src: "assets/media/intro/image9.jpg", caption: "Safety glasses required in the lab" },
+              { src: "assets/media/intro/image9.jpg", caption: "ANSI safety glasses are required in active lab areas" },
               { src: "assets/media/intro/image31.png", caption: "Shop machines require training and sign-off" }
             ]
           },
@@ -105,9 +105,12 @@ window.CURRICULUM_STAGES_PART1 = [
             id: "ypp-guidelines",
             title: "Youth Protection Program (YPP)",
             body: "- **Never 1-on-1 with an adult**: Always have at least 2 students with 1 mentor, or 2 mentors with 1 student.\n- **Slack DMs & Email**: Never DM or email an adult mentor 1-on-1. Always include another student or mentor in the group thread.\n- **Parent Supervision**: MVLA-approved parent supervisors are required to keep the lab open and run events.",
-            images: [
-              { src: "assets/media/ypp/image2.jpg", caption: "Required: 2+ students with a mentor, or 2+ mentors with a student" },
-              { src: "assets/media/ypp/image4.jpg", caption: "Never message or meet 1-on-1 with an adult" }
+            callouts: [
+              {
+                type: "important",
+                title: "Rule of Three in Person & Online",
+                text: "Every in-person conversation, Slack group DM, or email thread involving an adult mentor must include at least one additional student or mentor."
+              }
             ]
           }
         ]
@@ -126,7 +129,8 @@ window.CURRICULUM_STAGES_PART1 = [
             title: "Instructions",
             body: "- Split into small groups.\n- Find all 8 items on List V1 or List V2 below.\n- Check off each item with a training lead, then return every item to its exact bin.",
             images: [
-              { src: "assets/media/intro/image39.png", caption: "Lab tool chests and hardware organizers" }
+              { src: "assets/media/intro/image39.png", caption: "L-key and Red Bondhus T-handle Allen wrenches" },
+              { src: "assets/media/intro/image25.png", caption: "Organized lab wire and hardware drawers" }
             ]
           }
         ]
@@ -191,8 +195,8 @@ window.CURRICULUM_STAGES_PART1 = [
             title: "Project Overview",
             body: "Design a wearable LED name tag with 5 components:\n- 3D Printed Name Enclosure\n- Tapped Spacers\n- Sheet Metal Backing Plate\n- String Holes\n- `#10-32` Bolts",
             images: [
-              { src: "assets/media/nametag/image15.png", caption: "Exploded view of the 5 Name Tag components" },
-              { src: "assets/media/nametag/image37.png", caption: "Completed Name Tag assembly" }
+              { src: "assets/media/nametag/image15.png", caption: "Completed Name Tag assembly (front view)" },
+              { src: "assets/media/nametag/image37.png", caption: "Sheet metal backing plate and tapped spacers" }
             ]
           },
           {
@@ -211,7 +215,7 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 2 Video: Sketching the 4\" x 2\" box and text",
             tools: ["dimension", "midpoint", "centerRect", "text"],
             images: [
-              { src: "assets/media/nametag/image6.jpg", caption: "4 in x 2 in centered rectangle with name text" }
+              { src: "assets/media/nametag/image4.jpg", caption: "4 in x 2 in centered rectangle with name text" }
             ]
           },
           {
@@ -222,7 +226,7 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 3 Video: Extruding 1.3 in backwards",
             tools: ["extrude"],
             images: [
-              { src: "assets/media/nametag/image4.jpg", caption: "Extrude entire sketch 1.3 in backwards" }
+              { src: "assets/media/nametag/image28.png", caption: "Extrude Solid -> New from Sketch 1" }
             ]
           },
           {
@@ -248,8 +252,7 @@ window.CURRICULUM_STAGES_PART1 = [
             tools: ["extrude"],
             images: [
               { src: "assets/media/nametag/image17.gif", caption: "Extrude Intersect removes the letters cleanly" },
-              { src: "assets/media/nametag/image13.png", caption: "Unhide Sketch 1" },
-              { src: "assets/media/nametag/image28.png", caption: "Set Extrude to Intersect" }
+              { src: "assets/media/nametag/image13.png", caption: "Unhide Enclosure Sketch in the Feature Tree" }
             ]
           },
           {
@@ -288,7 +291,7 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 7 Video: Offset plane",
             tools: ["plane"],
             images: [
-              { src: "assets/media/nametag/image18.jpg", caption: "Offset plane at the back of the enclosure" }
+              { src: "assets/media/nametag/image33.jpg", caption: "Plane 1 offset at the back of the enclosure" }
             ]
           },
           {
@@ -299,7 +302,7 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 8 Video: Backplate sketch",
             tools: ["centerRect", "horizontal", "equals", "dimension", "vertical"],
             images: [
-              { src: "assets/media/nametag/image33.jpg", caption: "Constrained backplate sketch" }
+              { src: "assets/media/nametag/image18.jpg", caption: "Enclosure back plane ready for the backplate sketch" }
             ]
           },
           {
@@ -320,7 +323,7 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 11 Video: Button cutout sketch",
             tools: ["arc3Pt", "line", "dimension", "extrude"],
             images: [
-              { src: "assets/media/nametag/image32.jpg", caption: "Step 11: Button cutout sketch" },
+              { src: "assets/media/nametag/image32.jpg", caption: "Sheet metal backplate with bottom flange" },
               { src: "assets/media/nametag/image52.png", caption: "Step 12: Extrude Remove (Up to next)" }
             ]
           },
@@ -339,9 +342,8 @@ window.CURRICULUM_STAGES_PART1 = [
               }
             ],
             images: [
-              { src: "assets/media/nametag/image42.jpg", caption: "Step 13: Mirrored hole points" },
-              { src: "assets/media/nametag/image51.png", caption: "Step 14: .201 in Hole feature" },
-              { src: "assets/media/nametag/image75.png", caption: "Step 15: Finish Sheet Metal Model" }
+              { src: "assets/media/nametag/image51.png", caption: "Step 13: Mirrored hole points on top face" },
+              { src: "assets/media/nametag/image75.png", caption: "Steps 14–15: .201 in holes & Finish Sheet Metal Model" }
             ]
           },
           {
@@ -352,9 +354,9 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 17 Video: Extruding the spacer",
             tools: ["concentric", "circle", "dimension", "extrude"],
             images: [
-              { src: "assets/media/nametag/image54.png", caption: "Step 16: .159 in inner tap diameter" },
-              { src: "assets/media/nametag/image53.jpg", caption: "Step 17: Extruded spacer" },
-              { src: "assets/media/nametag/image56.png", caption: "Named Part Studio tree" }
+              { src: "assets/media/nametag/image54.png", caption: "Step 16: .159 in inner tap diameter & .375 in OD" },
+              { src: "assets/media/nametag/image53.jpg", caption: "Step 17: Spacer sketch & top holes in Part Studio" },
+              { src: "assets/media/nametag/image56.png", caption: "Named Part Studio feature tree" }
             ]
           }
         ]
@@ -374,8 +376,8 @@ window.CURRICULUM_STAGES_PART1 = [
             videoUrl: "https://drive.google.com/file/d/1zaID-tvrhAlWQswzHeL6uiF5K6cq5Sf3/view",
             videoCaption: "Step 18 Video: Inserting parts into Assembly",
             images: [
-              { src: "assets/media/nametag/image57.jpg", caption: "Step 18: Insert Part Studio" },
-              { src: "assets/media/nametag/image71.png", caption: "Step 19: Fix the backplate" }
+              { src: "assets/media/nametag/image57.jpg", caption: "Step 18: Switch to Assembly tab from Part Studio" },
+              { src: "assets/media/nametag/image71.png", caption: "Step 19: Right-click backplate and select Fix" }
             ]
           },
           {
@@ -386,9 +388,9 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 20 Video: Fastened Mate on spacer",
             tools: ["fastenedMate", "replicate"],
             images: [
-              { src: "assets/media/nametag/image65.jpg", caption: "Step 20: Fastened Mate spacer" },
-              { src: "assets/media/nametag/image59.jpg", caption: "Step 21: Replicate spacers" },
-              { src: "assets/media/nametag/image63.png", caption: "Step 22: Mate 3D print" }
+              { src: "assets/media/nametag/image59.jpg", caption: "Step 20: First spacer fastened to backplate" },
+              { src: "assets/media/nametag/image37.png", caption: "Step 21: Replicated spacers on backplate" },
+              { src: "assets/media/nametag/image63.png", caption: "Step 22: Mate connector on spacer top face" }
             ]
           },
           {
@@ -399,9 +401,9 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 24 Video: Replicating bolts with Match individual edges",
             tools: ["replicate"],
             images: [
-              { src: "assets/media/nametag/image66.gif", caption: "Step 23: Insert bolt" },
-              { src: "assets/media/nametag/image68.jpg", caption: "Step 24: Replicate across the 3 corner edges" },
-              { src: "assets/media/nametag/image80.png", caption: "Use 'Match individual edges'" }
+              { src: "assets/media/nametag/image66.gif", caption: "Step 23: Insert #10-32 bolt" },
+              { src: "assets/media/nametag/image68.jpg", caption: "Position first corner bolt with Fastened Mate" },
+              { src: "assets/media/nametag/image80.png", caption: "Step 24: Select 'Match individual edges'" }
             ]
           }
         ]
@@ -432,9 +434,9 @@ window.CURRICULUM_STAGES_PART1 = [
             videoCaption: "Step 33 Video: Dimensioning the sheet metal drawing",
             tools: ["flatView", "dimension", "holeCallout"],
             images: [
-              { src: "assets/media/nametag/image126.png", caption: "Create drawing from Flat View" },
-              { src: "assets/media/nametag/image84.jpg", caption: "Dimension orthographic views" },
-              { src: "assets/media/nametag/image82.jpg", caption: "Add Hole Callouts" }
+              { src: "assets/media/nametag/image126.png", caption: "Create drawing of Flat Pattern" },
+              { src: "assets/media/nametag/image84.jpg", caption: "Place flat & isometric views on 971 template" },
+              { src: "assets/media/nametag/image82.jpg", caption: "Dimension orthographic views (never isometric)" }
             ]
           },
           {
@@ -444,8 +446,8 @@ window.CURRICULUM_STAGES_PART1 = [
             videoUrl: "https://drive.google.com/file/d/1oZVjtFR4Yr_z-1oDD7PqyXsAIriyCLv0/view",
             videoCaption: "Step 37 Video: Spacer drawing",
             images: [
-              { src: "assets/media/nametag/image91.jpg", caption: "Dimensioned spacer drawing" },
-              { src: "assets/media/nametag/image85.png", caption: "All 3 drawings in Drawings folder" }
+              { src: "assets/media/nametag/image91.jpg", caption: "Spacer orthographic and isometric views" },
+              { src: "assets/media/nametag/image85.png", caption: "All 3 drawings organized in Drawings folder" }
             ]
           },
           {
@@ -495,22 +497,28 @@ window.CURRICULUM_STAGES_PART1 = [
           {
             id: "3dp-setup",
             title: "1. Bambu Studio Setup & Login",
-            body: "- Download **Bambu Studio** for macOS or Windows.\n- Click **Sign In** and use the shared credentials pinned in `#bambu-printer` on Slack.",
+            body: "- Download **Bambu Studio** for macOS or Windows.\n- Click **Login / Register** in Bambu Studio and sign in using the shared team credentials pinned in `#bambu-printer` on Slack.",
+            callouts: [
+              {
+                type: "note",
+                title: "Shared Lab Printer Login",
+                text: "Check the pinned message in #bambu-printer on the team Slack workspace for the current Bambu Lab P1S login credentials."
+              }
+            ],
             images: [
               { src: "assets/media/printing3d/image7.png", caption: "Download Bambu Studio" },
-              { src: "assets/media/printing3d/image16.png", caption: "Sign In screen" },
-              { src: "assets/media/printing3d/image3.png", caption: "Credentials pinned in #bambu-printer" }
+              { src: "assets/media/printing3d/image16.png", caption: "Click Login/Register in Bambu Studio" }
             ]
           },
           {
             id: "3dp-yes-vs-no",
             title: "2. What Should vs. Shouldn't Be 3D Printed",
-            body: "- **YES (Print)**: Complex 3D geometries, contoured housings, pulleys, and sensor mounts.\n- **NO (Do Not Print)**: Simple round spacers (use the **Lathe**), flat structural plates (use the **CNC Router**), or tall thin parts loaded across layer lines.",
+            body: "- **YES (Print)**: Complex 3D geometries, contoured camera/sensor mounts, custom pulleys, and molded rollers.\n- **NO (Do Not Print)**: High-load metal gears (use **COTS steel/aluminum gears**), simple round spacers (use the **Lathe**), flat structural plates (use the **CNC Router**), or high-load bearing blocks.",
             images: [
-              { src: "assets/media/printing3d/image22.png", caption: "YES: Contoured 3D geometry" },
-              { src: "assets/media/printing3d/image14.png", caption: "YES: Pocketed 3D housing" },
-              { src: "assets/media/printing3d/image15.png", caption: "NO: Simple round spacer (use Lathe)" },
-              { src: "assets/media/printing3d/image10.png", caption: "NO: Flat plate (use CNC Router)" }
+              { src: "assets/media/printing3d/image14.png", caption: "YES: Contoured 3D camera mount" },
+              { src: "assets/media/printing3d/image22.png", caption: "YES: Custom 3D-printed pulleys & rollers" },
+              { src: "assets/media/printing3d/image15.png", caption: "NO: High-load drivetrain gears (use COTS metal)" },
+              { src: "assets/media/printing3d/image10.png", caption: "NO: High-load hex shaft bearing block (machine metal)" }
             ]
           },
           {
@@ -518,9 +526,9 @@ window.CURRICULUM_STAGES_PART1 = [
             title: "3. Troubleshooting: Bed Adhesion & Wet Filament",
             body: "- **Bad Bed Adhesion**: Glue the bed, wash plates with warm water and dish soap, dry filament, and check plate alignment.\n- **Wet Prints (Stringing/Rough Walls)**: Dry filament in the dryer and keep the printer door closed.",
             images: [
-              { src: "assets/media/printing3d/image11.png", caption: "Bad bed adhesion" },
-              { src: "assets/media/printing3d/image19.png", caption: "Wet filament stringing" },
-              { src: "assets/media/printing3d/image12.png", caption: "Post-processing tools" }
+              { src: "assets/media/printing3d/image11.png", caption: "Warping from poor bed adhesion" },
+              { src: "assets/media/printing3d/image19.png", caption: "Dry vs. wet filament surface quality" },
+              { src: "assets/media/printing3d/image12.png", caption: "Brass wire brushes for nozzle & support cleanup" }
             ]
           }
         ]

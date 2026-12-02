@@ -25,9 +25,9 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "1. Core Terms & Wire Gauges",
             body: "- **Voltage ($V$)**: Electrical potential ($12.6\\text{ V}-13.0\\text{ V}$ on a charged FRC battery).\n- **Current ($I$)**: Charge flow in Amps.\n- **Resistance ($R$)**: Opposition in Ohms ($V = I \\times R$).\n- **Wire Gauge (AWG)**: Smaller number = thicker wire:\n  - `4–6 AWG`: Battery & 120A main breaker\n  - `10–12 AWG`: Kraken X60 motor power\n  - `18–22 AWG`: Sensors & CAN bus (Yellow/Green)",
             images: [
-              { src: "assets/media/intro/image17.png", caption: "Power Distribution Panel" },
-              { src: "assets/media/intro/image8.png", caption: "RoboRIO controller" },
-              { src: "assets/media/intro/image25.png", caption: "FRC wire gauges" }
+              { src: "assets/media/intro/image8.png", caption: "CTRE Power Distribution Panel (PDP)" },
+              { src: "assets/media/intro/image17.png", caption: "NI roboRIO robot controller" },
+              { src: "assets/media/intro/image25.png", caption: "Lab wire drawer organized by AWG gauge" }
             ]
           },
           {
@@ -35,7 +35,7 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "2. Power Path vs. CAN Network",
             body: "- **Power Path (Red `+12V`, Black `GND`)**: Battery -> 120A Main Breaker -> PDH/PDP -> Motors, VRM, Radio, and RoboRIO.\n- **CAN Bus (Yellow `CAN H`, Green `CAN L`)**: Daisy-chain from RoboRIO / CANivore to all Kraken X60 motors, CANcoders, and PDH, terminated at both ends with $120\\,\\Omega$ resistors ($60\\,\\Omega$ total parallel resistance).",
             images: [
-              { src: "assets/media/intro/image16.png", caption: "Clean power and CAN routing" }
+              { src: "assets/media/intro/image47.png", caption: "Battery power distribution and daisy-chained CAN bus" }
             ]
           }
         ]
@@ -93,10 +93,10 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "4. Anderson Powerpole Crimps (Motor Power)",
             body: "1. Strip wire to the depth of the contact barrel and bottom out the wire inside the contact.\n2. Place in the **Anderson Crimper** (15A / 30A / 45A bucket) and squeeze completely.\n3. Push the contact into the plastic housing until it **clicks** and locks over the internal leaf spring, then tug-test.",
             images: [
-              { src: "assets/media/crimping/image4.png", caption: "1. Strip to barrel depth" },
-              { src: "assets/media/crimping/image2.png", caption: "2. Load into Anderson Crimper" },
-              { src: "assets/media/crimping/image10.png", caption: "3. Crimp completely" },
-              { src: "assets/media/crimping/image7.png", caption: "4. Click into housing and tug-test" }
+              { src: "assets/media/crimping/image4.png", caption: "1. Strip insulation to contact barrel depth" },
+              { src: "assets/media/crimping/image7.png", caption: "2. Load contact and wire into 30A Anderson crimper slot" },
+              { src: "assets/media/crimping/image10.png", caption: "3. Squeeze crimper completely until ratchet releases" },
+              { src: "assets/media/crimping/image2.png", caption: "4. Finished Anderson Powerpole crimp ready for housing" }
             ]
           }
         ]
@@ -114,7 +114,7 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "Week 3: Core Robot Components",
             body: "- **120A Main Breaker**: Master power switch and emergency cutoff.\n- **PDH / PDP**: Distributes 12V battery power across individual fused channels.\n- **RoboRIO**: Main robot controller.\n- **CANivore**: High-speed USB-to-CAN FD bus interface for Kraken X60 motors and CANcoders.\n- **RSL (Robot Signal Light)**: Solid orange when disabled; blinking orange when enabled.",
             images: [
-              { src: "assets/media/intro/image36.png", caption: "Small-group robot wiring walkthrough" }
+              { src: "assets/media/intro/image22.png", caption: "Robot subsystem wiring and bringup in the lab" }
             ]
           },
           {
@@ -122,7 +122,7 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "Week 4: Soldering",
             body: "- Wear safety glasses and turn on the fume extractor.\n- Keep the iron tip tinned and clean with the brass sponge.\n- Heat **both the component pad and wire/lead** for 1–2 seconds, then feed solder into the joint (not onto the iron tip).",
             images: [
-              { src: "assets/media/intro/image47.png", caption: "Board soldering practice" }
+              { src: "assets/media/intro/image16.png", caption: "Through-hole PCB soldering with iron and solder" }
             ]
           },
           {
@@ -253,13 +253,9 @@ window.CURRICULUM_STAGES_PART2 = [
           {
             id: "predbot-intro-games",
             title: "1. Pick & Place Case Studies",
-            body: "Study how game pieces travel from the intake to scoring nodes across seasons (`1997`, `2007`, `2011`, `2015`, `2018`, `2019`, `2023 Charged Up`, `2025 Reefscape`).",
+            body: "Study how game pieces travel from the intake to scoring nodes across seasons (`1997`, `2007`, `2011`, `2015`, `2018`, `2019`, `2023 Charged Up`, `2025 Reefscape`).\n\n- Compare intake-to-outtake handoffs vs. pass-through superstructures.\n- Watch how cycle time, center of gravity, and bumper clearance shape each robot's architecture.",
             videoUrl: "https://www.youtube.com/watch?v=0zpflsYc4PA",
-            videoCaption: "2023 Charged Up Robot Architecture",
-            images: [
-              { src: "assets/media/predbot/image1.jpg", caption: "2023 Case Study 1" },
-              { src: "assets/media/predbot/image2.jpg", caption: "2023 Case Study 2" }
-            ]
+            videoCaption: "2023 Charged Up Robot Architecture Case Study"
           },
           {
             id: "predbot-6-archetypes",
@@ -289,9 +285,10 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "1. Crayola CAD",
             body: "- Defines the **game piece path** through the robot.\n- Locks in frame perimeter, intake positions, scoring positions, and space allocation.\n- Catches subsystem intersections before detailed CAD begins.",
             images: [
-              { src: "assets/media/predbot/image7.png", caption: "Early Crayola CAD blockout" },
-              { src: "assets/media/predbot/image4.png", caption: "Refined Crayola CAD" },
-              { src: "assets/media/predbot/image6.png", caption: "Final detailed robot CAD" }
+              { src: "assets/media/predbot/image7.png", caption: "1. Early Crayola CAD 3D blockout" },
+              { src: "assets/media/predbot/image6.png", caption: "2. Master 2D side-profile layout sketch" },
+              { src: "assets/media/predbot/image4.png", caption: "3. Multi-subsystem 3D master layout sketches" },
+              { src: "assets/media/intro/image42.png", caption: "4. Final detailed robot CAD derived from master sketches" }
             ]
           },
           {
@@ -358,7 +355,7 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "1. Expectations & No-AI Training Policy",
             body: "- Complete the Java evaluation (interfaces, inheritance, OOP).\n- **Policy**: No AI / ChatGPT copy-pasting during training. Tasks focus on reading documentation and building debugging intuition.",
             images: [
-              { src: "assets/media/intro/image13.png", caption: "Drive practice and robot testing" }
+              { src: "assets/media/intro/image28.png", caption: "Robot code and AprilTag vision development in the lab" }
             ]
           },
           {
@@ -386,8 +383,8 @@ window.CURRICULUM_STAGES_PART2 = [
             title: "2. WPILib Simulator & AdvantageScope",
             body: "- Run `WPILib: Simulate Robot Code` (`Cmd/Ctrl + Shift + P`).\n- Open **AdvantageScope**, connect to **NetworkTables 4 (Simulation)**, and inspect 2D/3D field views and signal line graphs.",
             images: [
-              { src: "assets/media/intro/image34.png", caption: "Trajectory simulation" },
-              { src: "assets/media/intro/image24.png", caption: "Vision and telemetry analysis" }
+              { src: "assets/media/intro/image13.png", caption: "3D Field robot simulation in AdvantageScope" },
+              { src: "assets/media/intro/image24.png", caption: "Limelight AprilTag localization and field telemetry" }
             ]
           }
         ]

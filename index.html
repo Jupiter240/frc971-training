@@ -131,9 +131,57 @@
     </div>
   </div>
 
+  <!-- SPARTAN ASSISTANT FLOATING BUTTON & DRAWER -->
+  <button
+    type="button"
+    id="spartan-ai-fab"
+    class="spartan-ai-fab no-print"
+    onclick="window.SpartanAssistant.toggle()"
+    aria-label="Open Spartan Assistant"
+  >
+    <img src="assets/media/home/spartan-helmet-logo.png" alt="" class="spartan-ai-fab-logo" />
+    <span>Ask AI</span>
+  </button>
+
+  <aside id="spartan-ai-drawer" class="spartan-ai-drawer no-print" aria-label="Spartan Assistant">
+    <div class="spartan-ai-header">
+      <div class="spartan-ai-header-left">
+        <img src="assets/media/home/spartan-helmet-logo.png" alt="Spartan Crest" class="spartan-ai-crest" />
+        <div class="spartan-ai-title-stack">
+          <span class="spartan-ai-title">Spartan Assistant</span>
+          <div id="spartan-ai-context-label" class="spartan-ai-context-sub">Home Overview</div>
+        </div>
+      </div>
+      <div class="spartan-ai-header-actions">
+        <button type="button" class="spartan-ai-hdr-btn close" onclick="window.SpartanAssistant.close()" title="Close (Esc)">
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="spartan-ai-body" class="spartan-ai-body"></div>
+
+    <div id="spartan-ai-quota-note" class="spartan-ai-quota-note" style="display:none;"></div>
+
+    <form class="spartan-ai-footer" onsubmit="window.SpartanAssistant.submitForm(event)">
+      <textarea
+        id="spartan-ai-input"
+        class="spartan-ai-input"
+        rows="1"
+        placeholder="Ask a question..."
+        maxlength="400"
+        autocomplete="off"
+        oninput="window.SpartanAssistant.autoResizeInput(this)"
+        onkeydown="window.SpartanAssistant.handleInputKeydown(event)"
+      ></textarea>
+      <button type="submit" class="spartan-ai-send-btn">Send</button>
+    </form>
+  </aside>
+
   <script src="js/curriculum-part1.js"></script>
   <script src="js/curriculum-part2.js"></script>
   <script src="js/quizzes-glossary.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/ai-assistant.js"></script>
 </body>
 </html>
